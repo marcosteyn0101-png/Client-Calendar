@@ -242,10 +242,12 @@ export const ListLocationsResponse = zod.array(ListLocationsResponseItem);
  * @summary Get dashboard summary stats
  */
 export const GetStatsSummaryQueryParams = zod.object({
-  months: zod.coerce
-    .number()
+  yearMonth: zod.coerce
+    .string()
     .optional()
-    .describe("Number of months to look back (default 6)"),
+    .describe(
+      "Month to filter by in YYYY-MM format (defaults to current month)",
+    ),
 });
 
 export const GetStatsSummaryResponse = zod.object({
@@ -261,10 +263,12 @@ export const GetStatsSummaryResponse = zod.object({
  * @summary Get booking counts grouped by location
  */
 export const GetStatsByLocationQueryParams = zod.object({
-  months: zod.coerce
-    .number()
+  yearMonth: zod.coerce
+    .string()
     .optional()
-    .describe("Number of months to look back (default 6)"),
+    .describe(
+      "Month to filter by in YYYY-MM format (defaults to current month)",
+    ),
 });
 
 export const GetStatsByLocationResponseItem = zod.object({
@@ -286,13 +290,15 @@ export const GetStatsByStatusResponseItem = zod.object({
 export const GetStatsByStatusResponse = zod.array(GetStatsByStatusResponseItem);
 
 /**
- * @summary Get booking counts per location per month (last 6 months)
+ * @summary Get booking counts per location per month
  */
 export const GetStatsByLocationMonthQueryParams = zod.object({
-  months: zod.coerce
-    .number()
+  yearMonth: zod.coerce
+    .string()
     .optional()
-    .describe("Number of months to look back (default 6)"),
+    .describe(
+      "Month to filter by in YYYY-MM format (defaults to current month)",
+    ),
 });
 
 export const GetStatsByLocationMonthResponseItem = zod.object({
@@ -306,13 +312,15 @@ export const GetStatsByLocationMonthResponse = zod.array(
 );
 
 /**
- * @summary Get sales conversion rate per month (last 6 months)
+ * @summary Get sales conversion rate per month
  */
 export const GetStatsConversionQueryParams = zod.object({
-  months: zod.coerce
-    .number()
+  yearMonth: zod.coerce
+    .string()
     .optional()
-    .describe("Number of months to look back (default 6)"),
+    .describe(
+      "Month to filter by in YYYY-MM format (defaults to current month)",
+    ),
 });
 
 export const GetStatsConversionResponseItem = zod.object({

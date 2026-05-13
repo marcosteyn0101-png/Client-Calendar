@@ -234,12 +234,12 @@ paths:
       tags: [stats]
       summary: Get dashboard summary stats
       parameters:
-        - name: months
+        - name: yearMonth
           in: query
           required: false
-          description: Number of months to look back (default 6)
+          description: "Month to filter by in YYYY-MM format (defaults to current month)"
           schema:
-            type: integer
+            type: string
       responses:
         "200":
           description: Summary statistics
@@ -254,12 +254,12 @@ paths:
       tags: [stats]
       summary: Get booking counts grouped by location
       parameters:
-        - name: months
+        - name: yearMonth
           in: query
           required: false
-          description: Number of months to look back (default 6)
+          description: "Month to filter by in YYYY-MM format (defaults to current month)"
           schema:
-            type: integer
+            type: string
       responses:
         "200":
           description: Bookings by location
@@ -289,14 +289,14 @@ paths:
     get:
       operationId: getStatsByLocationMonth
       tags: [stats]
-      summary: Get booking counts per location per month (last 6 months)
+      summary: Get booking counts per location per month
       parameters:
-        - name: months
+        - name: yearMonth
           in: query
           required: false
-          description: Number of months to look back (default 6)
+          description: "Month to filter by in YYYY-MM format (defaults to current month)"
           schema:
-            type: integer
+            type: string
       responses:
         "200":
           description: Bookings by location per month
@@ -311,14 +311,14 @@ paths:
     get:
       operationId: getStatsConversion
       tags: [stats]
-      summary: Get sales conversion rate per month (last 6 months)
+      summary: Get sales conversion rate per month
       parameters:
-        - name: months
+        - name: yearMonth
           in: query
           required: false
-          description: Number of months to look back (default 6)
+          description: "Month to filter by in YYYY-MM format (defaults to current month)"
           schema:
-            type: integer
+            type: string
       responses:
         "200":
           description: Conversion stats per month

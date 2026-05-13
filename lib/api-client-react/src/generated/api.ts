@@ -1252,7 +1252,7 @@ export function useGetStatsByStatus<
 }
 
 /**
- * @summary Get booking counts per location per month (last 6 months)
+ * @summary Get booking counts per location per month
  */
 export const getGetStatsByLocationMonthUrl = (
   params?: GetStatsByLocationMonthParams,
@@ -1328,7 +1328,7 @@ export type GetStatsByLocationMonthQueryResult = NonNullable<
 export type GetStatsByLocationMonthQueryError = ErrorType<unknown>;
 
 /**
- * @summary Get booking counts per location per month (last 6 months)
+ * @summary Get booking counts per location per month
  */
 
 export function useGetStatsByLocationMonth<
@@ -1355,7 +1355,7 @@ export function useGetStatsByLocationMonth<
 }
 
 /**
- * @summary Get sales conversion rate per month (last 6 months)
+ * @summary Get sales conversion rate per month
  */
 export const getGetStatsConversionUrl = (params?: GetStatsConversionParams) => {
   const normalizedParams = new URLSearchParams();
@@ -1425,7 +1425,7 @@ export type GetStatsConversionQueryResult = NonNullable<
 export type GetStatsConversionQueryError = ErrorType<unknown>;
 
 /**
- * @summary Get sales conversion rate per month (last 6 months)
+ * @summary Get sales conversion rate per month
  */
 
 export function useGetStatsConversion<

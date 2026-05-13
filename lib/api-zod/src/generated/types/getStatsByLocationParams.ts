@@ -8,7 +8,7 @@
 
 export type GetStatsByLocationParams = {
   /**
-   * Number of months to look back (default 6)
+   * Month to filter by in YYYY-MM format (defaults to current month)
    */
-  months?: number;
+  yearMonth?: string;
 };

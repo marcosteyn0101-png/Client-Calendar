@@ -1,39 +1,63 @@
 import { Link } from "wouter";
-import { useGetStatsSummary, useGetStatsByLocation, useGetUpcomingBookings, useGetStatsByLocationMonth, useGetStatsConversion } from "@workspace/api-client-react";
+import {
+  useGetStatsSummary,
+  useGetStatsByLocation,
+  useGetUpcomingBookings,
+  useGetStatsConversion,
+} from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend, LineChart, Line, CartesianGrid } from "recharts";
-import { CalendarDays, CheckCircle2, Clock } from "lucide-react";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
+import { CalendarDays, CheckCircle2, Clock, ChevronLeft, ChevronRight, ShoppingBag, TrendingUp } from "lucide-react";
 import { useState } from "react";
 
-const MONTH_ABBR = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-function monthLabel(yyyyMM: string) {
-  const m = parseInt(yyyyMM.substring(5), 10);
-  return MONTH_ABBR[m - 1] ?? yyyyMM;
+const MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const MONTH_ABBR  = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+function currentYearMonth() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 }
 
-const PERIOD_OPTIONS = [
-  { label: "3 months", value: 3 },
-  { label: "6 months", value: 6 },
-  { label: "12 months", value: 12 },
-];
+function formatYearMonth(ym: string) {
+  const [y, m] = ym.split("-");
+  return `${MONTH_NAMES[parseInt(m, 10) - 1]} ${y}`;
+}
 
-function PeriodFilter({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+function stepMonth(ym: string, delta: number): string {
+  const [y, m] = ym.split("-").map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function MonthPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const max = currentYearMonth();
   return (
-    <div className="flex items-center gap-1 bg-muted rounded-lg p-1">
-      {PERIOD_OPTIONS.map((opt) => (
-        <button
-          key={opt.value}
-          onClick={() => onChange(opt.value)}
-          className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
-            value === opt.value
-              ? "bg-background text-foreground shadow-sm"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          {opt.label}
-        </button>
-      ))}
+    <div className="flex items-center gap-2">
+      <button
+        onClick={() => onChange(stepMonth(value, -1))}
+        className="w-8 h-8 flex items-center justify-center rounded-lg border border-border hover:bg-muted transition-colors"
+        aria-label="Previous month"
+      >
+        <ChevronLeft className="w-4 h-4" />
+      </button>
+      <div className="relative">
+        <input
+          type="month"
+          value={value}
+          max={max}
+          onChange={(e) => e.target.value && onChange(e.target.value)}
+          className="appearance-none bg-background border border-border rounded-lg px-3 py-1.5 text-sm font-medium text-foreground cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/40 pr-8"
+        />
+      </div>
+      <button
+        onClick={() => { const next = stepMonth(value, 1); if (next <= max) onChange(next); }}
+        disabled={value >= max}
+        className="w-8 h-8 flex items-center justify-center rounded-lg border border-border hover:bg-muted transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+        aria-label="Next month"
+      >
+        <ChevronRight className="w-4 h-4" />
+      </button>
     </div>
   );
 }
@@ -57,47 +81,39 @@ function formatDate(date: string | Date) {
 }
 
 export function Dashboard() {
-  const [period, setPeriod] = useState(6);
+  const [yearMonth, setYearMonth] = useState(currentYearMonth);
 
-  const { data: summary, isLoading: summaryLoading } = useGetStatsSummary({ months: period });
-  const { data: byLocation, isLoading: locLoading } = useGetStatsByLocation({ months: period });
-  const { data: byLocationMonth, isLoading: locMonthLoading } = useGetStatsByLocationMonth({ months: period });
-  const { data: conversionData, isLoading: convLoading } = useGetStatsConversion({ months: period });
+  const { data: summary, isLoading: summaryLoading } = useGetStatsSummary({ yearMonth });
+  const { data: byLocation, isLoading: locLoading } = useGetStatsByLocation({ yearMonth });
+  const { data: conversionData, isLoading: convLoading } = useGetStatsConversion({ yearMonth });
   const { data: upcoming, isLoading: upLoading } = useGetUpcomingBookings();
 
-  const periodLabel = `Last ${period} months`;
-
-  const locationMonthChart = (() => {
-    if (!byLocationMonth) return [];
-    const months: Record<string, Record<string, number>> = {};
-    const locationNames = new Set<string>();
-    byLocationMonth.forEach(({ month, locationName, count }) => {
-      if (!months[month]) months[month] = {};
-      months[month][locationName] = count;
-      locationNames.add(locationName);
-    });
-    return Object.entries(months)
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([month, counts]) => ({ month: monthLabel(month), ...counts }));
-  })();
+  const conv = conversionData?.[0];
 
   const stats = [
-    { label: "Total Bookings", value: summary?.totalBookings, icon: CalendarDays, sub: periodLabel },
-    { label: "Confirmed", value: summary?.confirmedBookings, icon: CheckCircle2, sub: periodLabel },
-    { label: "This Month", value: summary?.upcomingThisMonth, icon: Clock, sub: "Upcoming" },
+    { label: "Total Bookings", value: summary?.totalBookings, icon: CalendarDays },
+    { label: "Confirmed", value: summary?.confirmedBookings, icon: CheckCircle2 },
+    { label: "Upcoming", value: summary?.upcomingThisMonth, icon: Clock },
+  ];
+
+  const convStats = [
+    { label: "Total Bookings", value: conv?.total ?? 0, icon: CalendarDays },
+    { label: "Purchased", value: conv?.purchased ?? 0, icon: ShoppingBag },
+    { label: "Conversion Rate", value: conv ? `${conv.rate}%` : "—", icon: TrendingUp },
   ];
 
   return (
     <div className="space-y-8">
+      {/* Header */}
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Dashboard</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">Overview of your boutique bookings</p>
+          <p className="text-sm text-muted-foreground mt-0.5">{formatYearMonth(yearMonth)}</p>
         </div>
-        <PeriodFilter value={period} onChange={setPeriod} />
+        <MonthPicker value={yearMonth} onChange={setYearMonth} />
       </div>
 
-      {/* Stats */}
+      {/* Summary stats */}
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
         {stats.map((s) => {
           const Icon = s.icon;
@@ -112,7 +128,6 @@ export function Dashboard() {
                     ) : (
                       <p className="text-2xl font-bold mt-1 text-foreground">{s.value ?? "—"}</p>
                     )}
-                    <p className="text-xs text-muted-foreground mt-1">{s.sub}</p>
                   </div>
                   <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
                     <Icon className="w-4 h-4 text-primary" />
@@ -124,79 +139,61 @@ export function Dashboard() {
         })}
       </div>
 
-      {/* By Location */}
+      {/* Bookings by Location */}
       <Card className="border border-card-border">
         <CardHeader className="pb-2">
           <CardTitle className="text-base font-semibold">Bookings by Location</CardTitle>
         </CardHeader>
         <CardContent>
-          {locLoading ? <Skeleton className="h-40 w-full" /> : (
+          {locLoading ? (
+            <Skeleton className="h-40 w-full" />
+          ) : !byLocation?.length ? (
+            <p className="text-muted-foreground text-sm py-8 text-center">No bookings in {MONTH_ABBR[parseInt(yearMonth.split("-")[1], 10) - 1]}</p>
+          ) : (
             <ResponsiveContainer width="100%" height={160}>
-              <BarChart data={byLocation ?? []} margin={{ top: 4, right: 4, bottom: 4, left: -20 }}>
+              <BarChart data={byLocation} margin={{ top: 4, right: 4, bottom: 4, left: -20 }}>
                 <XAxis dataKey="locationName" tick={{ fontSize: 12 }} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
                 <Tooltip
                   contentStyle={{ fontSize: 12, borderRadius: 8, border: "1px solid hsl(var(--border))" }}
                   formatter={(v: number) => [v, "Bookings"]}
                 />
-                <Bar dataKey="count" fill="hsl(var(--chart-1))" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="count" radius={[4, 4, 0, 0]}>
+                  {(byLocation ?? []).map((entry, i) => (
+                    <Cell key={entry.locationName} fill={i === 0 ? "#4a90d9" : "#e8824a"} />
+                  ))}
+                </Bar>
               </BarChart>
             </ResponsiveContainer>
           )}
         </CardContent>
       </Card>
 
-      {/* Bookings per Location per Month */}
+      {/* Conversion stats */}
       <Card className="border border-card-border">
         <CardHeader className="pb-2">
-          <CardTitle className="text-base font-semibold">Bookings per Location per Month</CardTitle>
+          <CardTitle className="text-base font-semibold">Sales Conversion</CardTitle>
         </CardHeader>
         <CardContent>
-          {locMonthLoading ? <Skeleton className="h-48 w-full" /> : !locationMonthChart.length ? (
-            <p className="text-muted-foreground text-sm py-6 text-center">No data for the selected period</p>
+          {convLoading ? (
+            <div className="grid grid-cols-3 gap-4">
+              {[1, 2, 3].map((i) => <Skeleton key={i} className="h-16 w-full" />)}
+            </div>
           ) : (
-            <ResponsiveContainer width="100%" height={200}>
-              <BarChart data={locationMonthChart} margin={{ top: 4, right: 4, bottom: 4, left: -20 }}>
-                <XAxis dataKey="month" tick={{ fontSize: 12 }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
-                <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8, border: "1px solid hsl(var(--border))" }} />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="Pretoria" fill="#4a90d9" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="Cape Town" fill="#e8824a" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Conversion Rate per Month */}
-      <Card className="border border-card-border">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base font-semibold">Sales Conversion Rate per Month</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {convLoading ? <Skeleton className="h-48 w-full" /> : !conversionData?.length ? (
-            <p className="text-muted-foreground text-sm py-6 text-center">No data for the selected period</p>
-          ) : (
-            <>
-              <ResponsiveContainer width="100%" height={180}>
-                <LineChart data={conversionData} margin={{ top: 4, right: 16, bottom: 4, left: -20 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                  <XAxis dataKey="month" tick={{ fontSize: 12 }} tickFormatter={(v: string) => monthLabel(v)} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 12 }} domain={[0, 100]} tickFormatter={(v: number) => `${v}%`} />
-                  <Tooltip
-                    contentStyle={{ fontSize: 12, borderRadius: 8, border: "1px solid hsl(var(--border))" }}
-                    labelFormatter={(v: string) => monthLabel(v)}
-                    formatter={(v: number, name: string) => name === "rate" ? [`${v}%`, "Conversion Rate"] : [v, name === "total" ? "Total Bookings" : "Purchased"]}
-                  />
-                  <Legend wrapperStyle={{ fontSize: 12 }} formatter={(v: string) => v === "rate" ? "Conversion Rate %" : v === "total" ? "Total Bookings" : "Purchased"} />
-                  <Bar dataKey="total" fill="hsl(var(--chart-2))" radius={[3, 3, 0, 0]} opacity={0.5} />
-                  <Bar dataKey="purchased" fill="hsl(var(--chart-1))" radius={[3, 3, 0, 0]} />
-                  <Line type="monotone" dataKey="rate" stroke="hsl(var(--primary))" strokeWidth={2} dot={{ r: 3 }} />
-                </LineChart>
-              </ResponsiveContainer>
-              <p className="text-xs text-muted-foreground mt-2 text-center">Bars show booking volumes · Line shows % who purchased</p>
-            </>
+            <div className="grid grid-cols-3 gap-4">
+              {convStats.map((s) => {
+                const Icon = s.icon;
+                return (
+                  <div key={s.label} className="flex flex-col gap-1.5 p-4 rounded-lg bg-muted/40 border border-border">
+                    <div className="flex items-center gap-2 text-muted-foreground">
+                      <Icon className="w-3.5 h-3.5" />
+                      <span className="text-xs uppercase tracking-wider">{s.label}</span>
+                    </div>
+                    <p className="text-2xl font-bold text-foreground">{s.value}</p>
+                  </div>
+                );
+              })}
+            </div>
           )}
         </CardContent>
       </Card>
