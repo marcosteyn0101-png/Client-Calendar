@@ -3,13 +3,22 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Bridal boutique booking management API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: Auth
+    description: Browser authentication endpoints.
+  - name: bookings
+    description: Booking management
+  - name: locations
+    description: Location management
+  - name: stats
+    description: Dashboard statistics
+
 paths:
   /healthz:
     get:
@@ -24,7 +33,276 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/user:
+    get:
+      tags: [Auth]
+      operationId: getCurrentAuthUser
+      summary: Get the currently authenticated user
+      parameters:
+        - $ref: '#/components/parameters/AuthorizationSessionHeader'
+        - $ref: '#/components/parameters/SessionCookie'
+      responses:
+        '200':
+          description: Auth status resolved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthUserEnvelope'
+
+  /login:
+    get:
+      tags: [Auth]
+      operationId: beginBrowserLogin
+      summary: Start the browser OIDC login flow
+      parameters:
+        - name: returnTo
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '302':
+          description: Redirect to the OIDC authorization endpoint.
+
+  /callback:
+    get:
+      tags: [Auth]
+      operationId: handleBrowserLoginCallback
+      summary: Complete the browser OIDC login flow
+      parameters:
+        - name: code
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: state
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: iss
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uri
+      responses:
+        '302':
+          description: Redirect to the returnTo path on success or /api/login on failure.
+
+  /logout:
+    get:
+      tags: [Auth]
+      operationId: logoutBrowserSession
+      summary: Clear the session and begin OIDC logout
+      parameters:
+        - $ref: '#/components/parameters/AuthorizationSessionHeader'
+        - $ref: '#/components/parameters/SessionCookie'
+      responses:
+        '302':
+          description: Redirect to the OIDC provider logout URL.
+
+  /bookings:
+    get:
+      operationId: listBookings
+      tags: [bookings]
+      summary: List all bookings
+      parameters:
+        - name: locationId
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: month
+          in: query
+          required: false
+          description: "Filter by month (YYYY-MM)"
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of bookings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Booking"
+    post:
+      operationId: createBooking
+      tags: [bookings]
+      summary: Create a new booking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookingInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
+  /bookings/{id}:
+    get:
+      operationId: getBooking
+      tags: [bookings]
+      summary: Get a single booking
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Booking details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateBooking
+      tags: [bookings]
+      summary: Update a booking
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookingUpdate"
+      responses:
+        "200":
+          description: Updated booking
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteBooking
+      tags: [bookings]
+      summary: Delete a booking
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  /locations:
+    get:
+      operationId: listLocations
+      tags: [locations]
+      summary: List all locations
+      responses:
+        "200":
+          description: List of locations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Location"
+
+  /stats/summary:
+    get:
+      operationId: getStatsSummary
+      tags: [stats]
+      summary: Get dashboard summary stats
+      responses:
+        "200":
+          description: Summary statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatsSummary"
+
+  /stats/by-location:
+    get:
+      operationId: getStatsByLocation
+      tags: [stats]
+      summary: Get booking counts grouped by location
+      responses:
+        "200":
+          description: Bookings by location
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LocationStat"
+
+  /stats/by-status:
+    get:
+      operationId: getStatsByStatus
+      tags: [stats]
+      summary: Get booking counts grouped by status
+      responses:
+        "200":
+          description: Bookings by status
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StatusStat"
+
+  /stats/upcoming:
+    get:
+      operationId: getUpcomingBookings
+      tags: [stats]
+      summary: Get next 10 upcoming bookings
+      responses:
+        "200":
+          description: Upcoming bookings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Booking"
+
 components:
+  parameters:
+    AuthorizationSessionHeader:
+      name: Authorization
+      in: header
+      required: false
+      description: Opaque session token - Bearer <sid>.
+      schema:
+        type: string
+    SessionCookie:
+      name: sid
+      in: cookie
+      required: false
+      description: Browser session cookie.
+      schema:
+        type: string
+
   schemas:
     HealthStatus:
       type: object
@@ -34,3 +312,266 @@ components:
       required:
         - status
 
+    AuthUser:
+      type: object
+      required: [id, email, firstName, lastName, profileImageUrl]
+      properties:
+        id:
+          type: string
+        email:
+          type: [string, 'null']
+          format: email
+        firstName:
+          type: [string, 'null']
+        lastName:
+          type: [string, 'null']
+        profileImageUrl:
+          type: [string, 'null']
+
+    AuthUserEnvelope:
+      type: object
+      required: [user]
+      properties:
+        user:
+          oneOf:
+            - $ref: '#/components/schemas/AuthUser'
+            - type: 'null'
+
+    Booking:
+      type: object
+      required:
+        - id
+        - locationId
+        - customerName
+        - customerEmail
+        - customerPhone
+        - customerLocation
+        - bookingDate
+        - bookingTime
+        - duration
+        - price
+        - paymentMethod
+        - paymentStatus
+        - status
+        - numberOfGuests
+        - standardDressSize
+        - triedOnDressesBefore
+        - howDidYouHear
+        - budget
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: integer
+        locationId:
+          type: integer
+        customerName:
+          type: string
+        customerEmail:
+          type: string
+        customerPhone:
+          type: string
+        customerLocation:
+          type: string
+        bookingDate:
+          type: string
+          format: date
+        weddingDate:
+          type: ["string", "null"]
+          format: date
+        bookingTime:
+          type: string
+        duration:
+          type: integer
+        price:
+          type: number
+        paymentMethod:
+          type: string
+        paymentStatus:
+          type: string
+        paymentReference:
+          type: ["string", "null"]
+        status:
+          type: string
+        notes:
+          type: ["string", "null"]
+        numberOfGuests:
+          type: integer
+        standardDressSize:
+          type: ["integer", "null"]
+        triedOnDressesBefore:
+          type: string
+        howDidYouHear:
+          type: string
+        budget:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    BookingInput:
+      type: object
+      required:
+        - locationId
+        - customerName
+        - customerEmail
+        - customerPhone
+        - customerLocation
+        - bookingDate
+        - bookingTime
+        - duration
+        - price
+        - paymentMethod
+        - paymentStatus
+        - status
+        - numberOfGuests
+        - triedOnDressesBefore
+        - howDidYouHear
+        - budget
+      properties:
+        locationId:
+          type: integer
+        customerName:
+          type: string
+          minLength: 1
+        customerEmail:
+          type: string
+        customerPhone:
+          type: string
+        customerLocation:
+          type: string
+        bookingDate:
+          type: string
+          format: date
+        weddingDate:
+          type: ["string", "null"]
+          format: date
+        bookingTime:
+          type: string
+        duration:
+          type: integer
+        price:
+          type: number
+        paymentMethod:
+          type: string
+        paymentStatus:
+          type: string
+        paymentReference:
+          type: ["string", "null"]
+        status:
+          type: string
+        notes:
+          type: ["string", "null"]
+        numberOfGuests:
+          type: integer
+        standardDressSize:
+          type: ["integer", "null"]
+        triedOnDressesBefore:
+          type: string
+        howDidYouHear:
+          type: string
+        budget:
+          type: string
+
+    BookingUpdate:
+      type: object
+      properties:
+        locationId:
+          type: integer
+        customerName:
+          type: string
+        customerEmail:
+          type: string
+        customerPhone:
+          type: string
+        customerLocation:
+          type: string
+        bookingDate:
+          type: string
+          format: date
+        weddingDate:
+          type: ["string", "null"]
+          format: date
+        bookingTime:
+          type: string
+        duration:
+          type: integer
+        price:
+          type: number
+        paymentMethod:
+          type: string
+        paymentStatus:
+          type: string
+        paymentReference:
+          type: ["string", "null"]
+        status:
+          type: string
+        notes:
+          type: ["string", "null"]
+        numberOfGuests:
+          type: integer
+        standardDressSize:
+          type: ["integer", "null"]
+        triedOnDressesBefore:
+          type: string
+        howDidYouHear:
+          type: string
+        budget:
+          type: string
+
+    Location:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        address:
+          type: ["string", "null"]
+
+    StatsSummary:
+      type: object
+      required:
+        - totalBookings
+        - confirmedBookings
+        - pendingBookings
+        - cancelledBookings
+        - totalRevenue
+        - upcomingThisMonth
+      properties:
+        totalBookings:
+          type: integer
+        confirmedBookings:
+          type: integer
+        pendingBookings:
+          type: integer
+        cancelledBookings:
+          type: integer
+        totalRevenue:
+          type: number
+        upcomingThisMonth:
+          type: integer
+
+    LocationStat:
+      type: object
+      required: [locationId, locationName, count]
+      properties:
+        locationId:
+          type: integer
+        locationName:
+          type: string
+        count:
+          type: integer
+
+    StatusStat:
+      type: object
+      required: [status, count]
+      properties:
+        status:
+          type: string
+        count:
+          type: integer
