@@ -202,9 +202,6 @@ export function BookingsList() {
           <Button variant="outline" onClick={() => setShowImport(true)}>
             <Upload className="w-4 h-4 mr-1.5" /> Import Excel
           </Button>
-          <Link href="/bookings/new">
-            <Button><Plus className="w-4 h-4 mr-1.5" /> New Booking</Button>
-          </Link>
         </div>
       </div>
 
