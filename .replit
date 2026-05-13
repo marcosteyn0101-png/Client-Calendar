@@ -33,3 +33,9 @@ externalPort = 3000
 
 [nix]
 channel = "stable-25_05"
+
+[userenv]
+
+[userenv.shared]
+VAPID_PUBLIC_KEY = "BBvI4ajr28l00fwXNS48KtgF13jaE3BPzMar5rFsaMQhTgZJP2Qp5uay4Yj40e5y7lCtENguslbiIZgpjUempuk"
+VAPID_PRIVATE_KEY = "J174BOBT14_IpKL_CeEzFlI4jnmyDOyO1XDM1qnK2_w"

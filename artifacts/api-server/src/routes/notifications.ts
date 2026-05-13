@@ -1,7 +1,53 @@
+import crypto from "crypto";
 import { Router, type IRouter } from "express";
 import { eq } from "drizzle-orm";
-import { db, bookingsTable, locationsTable } from "@workspace/db";
+import { db, bookingsTable, locationsTable, pushSubscriptionsTable } from "@workspace/db";
 const router: IRouter = Router();
+
+// GET /api/notifications/vapid-public-key
+router.get("/notifications/vapid-public-key", (_req, res) => {
+  const key = process.env.VAPID_PUBLIC_KEY ?? "";
+  res.json({ publicKey: key });
+});
+
+// POST /api/notifications/push-subscribe
+router.post("/notifications/push-subscribe", async (req, res): Promise<void> => {
+  if (!req.isAuthenticated()) {
+    res.status(401).json({ error: "Unauthorized" });
+    return;
+  }
+  const { endpoint, p256dh, auth } = req.body ?? {};
+  if (!endpoint || !p256dh || !auth) {
+    res.status(400).json({ error: "endpoint, p256dh, auth are required" });
+    return;
+  }
+
+  await db
+    .insert(pushSubscriptionsTable)
+    .values({
+      id: crypto.randomUUID(),
+      staffId: req.user.id,
+      endpoint: endpoint as string,
+      p256dh: p256dh as string,
+      auth: auth as string,
+    })
+    .onConflictDoNothing();
+
+  res.json({ ok: true });
+});
+
+// DELETE /api/notifications/push-subscribe
+router.delete("/notifications/push-subscribe", async (req, res): Promise<void> => {
+  const { endpoint } = req.body ?? {};
+  if (!endpoint) {
+    res.status(400).json({ error: "endpoint is required" });
+    return;
+  }
+  await db
+    .delete(pushSubscriptionsTable)
+    .where(eq(pushSubscriptionsTable.endpoint, endpoint as string));
+  res.json({ ok: true });
+});
 
 function fmtDate(raw: string | Date): string {
   const s = String(raw).substring(0, 10);

@@ -11,8 +11,11 @@ import {
   Plus,
   LogOut,
   Users,
+  Bell,
+  BellOff,
 } from "lucide-react";
 import { useAuth } from "@workspace/replit-auth-web";
+import { usePushNotifications } from "@/hooks/use-push-notifications";
 
 const baseNavItems = [
   { label: "Dashboard", href: "/", icon: LayoutDashboard },
@@ -23,6 +26,45 @@ const baseNavItems = [
 const adminNavItems = [
   { label: "Staff", href: "/staff", icon: Users },
 ];
+
+function NotificationToggle() {
+  const { state, loading, subscribe, unsubscribe } = usePushNotifications();
+
+  if (state === "unsupported") return null;
+
+  const isSubscribed = state === "subscribed";
+  const isDenied = state === "denied";
+
+  return (
+    <div className="px-3 pb-2">
+      <button
+        disabled={loading || isDenied}
+        onClick={isSubscribed ? unsubscribe : subscribe}
+        title={
+          isDenied
+            ? "Notifications blocked in browser settings"
+            : isSubscribed
+            ? "Turn off notifications"
+            : "Turn on booking notifications"
+        }
+        className="w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm transition-colors"
+        style={{
+          color: "hsl(var(--sidebar-foreground))",
+          opacity: loading || isDenied ? 0.4 : isSubscribed ? 1 : 0.6,
+          background: isSubscribed ? "hsl(var(--sidebar-accent))" : "transparent",
+          cursor: loading || isDenied ? "not-allowed" : "pointer",
+        }}
+      >
+        {isSubscribed ? (
+          <Bell className="h-4 w-4 shrink-0" />
+        ) : (
+          <BellOff className="h-4 w-4 shrink-0" />
+        )}
+        <span>{isSubscribed ? "Notifications on" : isDenied ? "Notifications blocked" : "Notifications off"}</span>
+      </button>
+    </div>
+  );
+}
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -152,16 +194,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
           })}
         </nav>
 
-        {/* Settings link */}
-        <div className="px-3 pb-2">
-          <div
-            className="flex items-center gap-3 px-3 py-2.5 rounded-md cursor-pointer text-sm transition-colors"
-            style={{ color: "hsl(var(--sidebar-foreground))", opacity: 0.6 }}
-          >
-            <Settings className="h-4 w-4 shrink-0" />
-            <span>Settings</span>
-          </div>
-        </div>
+        {/* Notification toggle */}
+        <NotificationToggle />
 
         {/* User section */}
         <div className="px-3 py-4 shrink-0" style={{ borderTop: "1px solid hsl(var(--sidebar-border))" }}>

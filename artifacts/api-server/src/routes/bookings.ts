@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
 import { eq, and, gte, lte, sql } from "drizzle-orm";
 import { db, bookingsTable } from "@workspace/db";
+import { sendPushToAll } from "../lib/push";
 import {
   ListBookingsQueryParams,
   ListBookingsResponse,
@@ -58,6 +59,20 @@ router.post("/bookings", async (req, res): Promise<void> => {
 
   const [booking] = await db.insert(bookingsTable).values(parsed.data as any).returning();
   res.status(201).json(GetBookingResponse.parse(booking));
+
+  // Fire-and-forget push notification to all subscribed devices
+  setImmediate(() => {
+    const date = new Date(String(booking.bookingDate) + "T00:00:00").toLocaleDateString("en-ZA", {
+      weekday: "short", day: "numeric", month: "short",
+    });
+    const time = String(booking.bookingTime).substring(0, 5);
+    sendPushToAll({
+      title: "New Booking",
+      body: `${booking.customerName} — ${date} at ${time}`,
+      url: `/bookings/${booking.id}`,
+      tag: `booking-${booking.id}`,
+    }).catch(() => {});
+  });
 });
 
 router.get("/bookings/:id", async (req, res): Promise<void> => {
