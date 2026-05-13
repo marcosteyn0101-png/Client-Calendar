@@ -199,14 +199,19 @@ function MonthView({
                       {dayBookings.slice(0, 3).map((b) => {
                         const col = getEventColor(b.locationId, b.status);
                         return (
-                          <div
+                          <Link
                             key={b.id}
-                            className="rounded px-1.5 py-0.5 text-[10px] leading-tight truncate font-medium"
-                            style={{ background: col.bg, color: col.text }}
-                            title={`${b.customerName} — ${formatTime(b.bookingTime)}`}
+                            href={`/bookings/${b.id}`}
+                            onClick={(e: React.MouseEvent) => e.stopPropagation()}
                           >
-                            {formatTime(b.bookingTime)} {b.customerName.split(" ")[0]}
-                          </div>
+                            <div
+                              className="rounded px-1.5 py-0.5 text-[10px] leading-tight truncate font-medium hover:opacity-80 transition-opacity"
+                              style={{ background: col.bg, color: col.text }}
+                              title={`${b.customerName} — ${formatTime(b.bookingTime)}`}
+                            >
+                              {formatTime(b.bookingTime)} {b.customerName.split(" ")[0]}
+                            </div>
+                          </Link>
                         );
                       })}
                       {dayBookings.length > 3 && (
