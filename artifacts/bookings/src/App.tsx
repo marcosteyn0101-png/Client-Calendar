@@ -11,6 +11,7 @@ import { CalendarPage } from "@/pages/calendar-page";
 import { BookingsList } from "@/pages/bookings-list";
 import { BookingDetail } from "@/pages/booking-detail";
 import { BookingForm } from "@/pages/booking-form";
+import { StaffPage } from "@/pages/staff-page";
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000 } },
@@ -25,6 +26,7 @@ function Router() {
         <Route path="/bookings/new">{() => <BookingForm />}</Route>
         <Route path="/bookings/:id" component={BookingDetail} />
         <Route path="/bookings" component={BookingsList} />
+        <Route path="/staff" component={StaffPage} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

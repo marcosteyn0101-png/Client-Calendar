@@ -10,6 +10,7 @@ import {
   X,
   Plus,
   LogOut,
+  Users,
 } from "lucide-react";
 import { useAuth } from "@workspace/replit-auth-web";
 
@@ -17,6 +18,7 @@ const navItems = [
   { label: "Dashboard", href: "/", icon: LayoutDashboard },
   { label: "Calendar", href: "/calendar", icon: Calendar },
   { label: "Manage Bookings", href: "/bookings", icon: BookOpen },
+  { label: "Staff", href: "/staff", icon: Users },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
