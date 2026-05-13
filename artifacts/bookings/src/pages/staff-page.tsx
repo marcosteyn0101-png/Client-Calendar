@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
-import { UserPlus, Trash2, KeyRound, X, Users } from "lucide-react";
+import { UserPlus, Trash2, KeyRound, X, Users, AlertTriangle } from "lucide-react";
 
 interface StaffMember {
   id: string;
@@ -323,9 +323,81 @@ export function StaffPage() {
         </CardContent>
       </Card>
 
+      <DangerZone />
+
       {resetTarget && (
         <ResetPasswordModal staff={resetTarget} onClose={() => setResetTarget(null)} />
       )}
     </div>
+  );
+}
+
+function DangerZone() {
+  const [confirm, setConfirm] = useState(false);
+  const { toast } = useToast();
+  const qc = useQueryClient();
+
+  const { mutate, isPending } = useMutation({
+    mutationFn: () =>
+      fetch("/api/admin/clear-bookings", {
+        method: "DELETE",
+        credentials: "include",
+      }).then(async (r) => {
+        if (!r.ok) {
+          const b = await r.json().catch(() => ({})) as { error?: string };
+          throw new Error(b.error ?? "Failed");
+        }
+      }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["bookings"] });
+      toast({ title: "All bookings deleted" });
+      setConfirm(false);
+    },
+    onError: (e: Error) => toast({ title: e.message, variant: "destructive" }),
+  });
+
+  return (
+    <Card className="border-red-200">
+      <CardHeader className="pb-2">
+        <CardTitle className="text-sm font-semibold flex items-center gap-2" style={{ color: "hsl(0 60% 45%)" }}>
+          <AlertTriangle className="w-4 h-4" />
+          Danger Zone
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <p className="text-sm font-medium" style={{ color: "hsl(0 8% 10%)" }}>Delete all bookings</p>
+            <p className="text-xs text-muted-foreground">Permanently removes every booking from the system. This cannot be undone.</p>
+          </div>
+          {confirm ? (
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                onClick={() => mutate()}
+                disabled={isPending}
+                className="text-xs font-semibold px-3 py-1.5 rounded text-white disabled:opacity-60"
+                style={{ background: "hsl(0 60% 45%)" }}
+              >
+                {isPending ? "Deleting…" : "Yes, delete all"}
+              </button>
+              <button
+                onClick={() => setConfirm(false)}
+                className="text-xs px-3 py-1.5 rounded border border-border text-muted-foreground hover:text-foreground"
+              >
+                Cancel
+              </button>
+            </div>
+          ) : (
+            <button
+              onClick={() => setConfirm(true)}
+              className="shrink-0 text-xs font-semibold px-3 py-1.5 rounded border transition-colors"
+              style={{ borderColor: "hsl(0 60% 45%)", color: "hsl(0 60% 45%)" }}
+            >
+              Clear all bookings
+            </button>
+          )}
+        </div>
+      </CardContent>
+    </Card>
   );
 }

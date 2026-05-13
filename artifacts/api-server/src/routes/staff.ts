@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import { Router, type IRouter, type Request, type Response } from "express";
 import { db, staffTable } from "@workspace/db";
+import { bookingsTable } from "@workspace/db/schema";
 import { eq } from "drizzle-orm";
 
 const router: IRouter = Router();
@@ -86,6 +87,16 @@ router.delete("/staff/:id", async (req: Request, res: Response) => {
   }
 
   await db.delete(staffTable).where(eq(staffTable.id, id));
+  res.json({ ok: true });
+});
+
+router.delete("/admin/clear-bookings", async (req: Request, res: Response) => {
+  if (!requireAuth(req, res)) return;
+  if (req.user?.role !== "admin") {
+    res.status(403).json({ error: "Admin only" });
+    return;
+  }
+  await db.delete(bookingsTable);
   res.json({ ok: true });
 });
 
