@@ -1,16 +1,42 @@
 import { Link } from "wouter";
-import { useGetStatsSummary, useGetStatsByLocation, useGetStatsByStatus, useGetUpcomingBookings, useGetStatsByLocationMonth, useGetStatsConversion } from "@workspace/api-client-react";
+import { useGetStatsSummary, useGetStatsByLocation, useGetUpcomingBookings, useGetStatsByLocationMonth, useGetStatsConversion } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, Legend, LineChart, Line, CartesianGrid } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend, LineChart, Line, CartesianGrid } from "recharts";
 import { CalendarDays, CheckCircle2, Clock } from "lucide-react";
+import { useState } from "react";
 
-const STATUS_COLORS: Record<string, string> = {
-  confirmed: "hsl(var(--chart-1))",
-  pending: "hsl(var(--chart-2))",
-  cancelled: "hsl(var(--chart-3))",
-};
+const MONTH_ABBR = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function monthLabel(yyyyMM: string) {
+  const m = parseInt(yyyyMM.substring(5), 10);
+  return MONTH_ABBR[m - 1] ?? yyyyMM;
+}
+
+const PERIOD_OPTIONS = [
+  { label: "3 months", value: 3 },
+  { label: "6 months", value: 6 },
+  { label: "12 months", value: 12 },
+];
+
+function PeriodFilter({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+  return (
+    <div className="flex items-center gap-1 bg-muted rounded-lg p-1">
+      {PERIOD_OPTIONS.map((opt) => (
+        <button
+          key={opt.value}
+          onClick={() => onChange(opt.value)}
+          className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
+            value === opt.value
+              ? "bg-background text-foreground shadow-sm"
+              : "text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          {opt.label}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 function StatusBadge({ status }: { status: string }) {
   const map: Record<string, string> = {
@@ -31,14 +57,16 @@ function formatDate(date: string | Date) {
 }
 
 export function Dashboard() {
-  const { data: summary, isLoading: summaryLoading } = useGetStatsSummary();
-  const { data: byLocation, isLoading: locLoading } = useGetStatsByLocation();
-  const { data: byStatus, isLoading: statusLoading } = useGetStatsByStatus();
-  const { data: byLocationMonth, isLoading: locMonthLoading } = useGetStatsByLocationMonth();
-  const { data: conversionData, isLoading: convLoading } = useGetStatsConversion();
+  const [period, setPeriod] = useState(6);
+
+  const { data: summary, isLoading: summaryLoading } = useGetStatsSummary({ months: period });
+  const { data: byLocation, isLoading: locLoading } = useGetStatsByLocation({ months: period });
+  const { data: byLocationMonth, isLoading: locMonthLoading } = useGetStatsByLocationMonth({ months: period });
+  const { data: conversionData, isLoading: convLoading } = useGetStatsConversion({ months: period });
   const { data: upcoming, isLoading: upLoading } = useGetUpcomingBookings();
 
-  // Transform flat location-month rows into chart-friendly pivoted data
+  const periodLabel = `Last ${period} months`;
+
   const locationMonthChart = (() => {
     if (!byLocationMonth) return [];
     const months: Record<string, Record<string, number>> = {};
@@ -50,24 +78,27 @@ export function Dashboard() {
     });
     return Object.entries(months)
       .sort(([a], [b]) => a.localeCompare(b))
-      .map(([month, counts]) => ({ month: month.substring(5), ...counts }));
+      .map(([month, counts]) => ({ month: monthLabel(month), ...counts }));
   })();
 
   const stats = [
-    { label: "Total Bookings", value: summary?.totalBookings, icon: CalendarDays, sub: "All time" },
-    { label: "Confirmed", value: summary?.confirmedBookings, icon: CheckCircle2, sub: "Active appointments" },
+    { label: "Total Bookings", value: summary?.totalBookings, icon: CalendarDays, sub: periodLabel },
+    { label: "Confirmed", value: summary?.confirmedBookings, icon: CheckCircle2, sub: periodLabel },
     { label: "This Month", value: summary?.upcomingThisMonth, icon: Clock, sub: "Upcoming" },
   ];
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold text-foreground">Dashboard</h1>
-        <p className="text-sm text-muted-foreground mt-0.5">Overview of your boutique bookings</p>
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">Dashboard</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">Overview of your boutique bookings</p>
+        </div>
+        <PeriodFilter value={period} onChange={setPeriod} />
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
         {stats.map((s) => {
           const Icon = s.icon;
           return (
@@ -93,55 +124,27 @@ export function Dashboard() {
         })}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* By Location */}
-        <Card className="border border-card-border">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base font-semibold">Bookings by Location</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {locLoading ? <Skeleton className="h-40 w-full" /> : (
-              <ResponsiveContainer width="100%" height={160}>
-                <BarChart data={byLocation ?? []} margin={{ top: 4, right: 4, bottom: 4, left: -20 }}>
-                  <XAxis dataKey="locationName" tick={{ fontSize: 12 }} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
-                  <Tooltip
-                    contentStyle={{ fontSize: 12, borderRadius: 8, border: "1px solid hsl(var(--border))" }}
-                    formatter={(v: number) => [v, "Bookings"]}
-                  />
-                  <Bar dataKey="count" fill="hsl(var(--chart-1))" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* By Status */}
-        <Card className="border border-card-border">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base font-semibold">Bookings by Status</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {statusLoading ? <Skeleton className="h-40 w-full" /> : (
-              <ResponsiveContainer width="100%" height={160}>
-                <BarChart data={byStatus ?? []} margin={{ top: 4, right: 4, bottom: 4, left: -20 }}>
-                  <XAxis dataKey="status" tick={{ fontSize: 12 }} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
-                  <Tooltip
-                    contentStyle={{ fontSize: 12, borderRadius: 8, border: "1px solid hsl(var(--border))" }}
-                    formatter={(v: number) => [v, "Bookings"]}
-                  />
-                  <Bar dataKey="count" radius={[4, 4, 0, 0]}>
-                    {(byStatus ?? []).map((entry) => (
-                      <Cell key={entry.status} fill={STATUS_COLORS[entry.status] ?? "hsl(var(--chart-5))"} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            )}
-          </CardContent>
-        </Card>
-      </div>
+      {/* By Location */}
+      <Card className="border border-card-border">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-base font-semibold">Bookings by Location</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {locLoading ? <Skeleton className="h-40 w-full" /> : (
+            <ResponsiveContainer width="100%" height={160}>
+              <BarChart data={byLocation ?? []} margin={{ top: 4, right: 4, bottom: 4, left: -20 }}>
+                <XAxis dataKey="locationName" tick={{ fontSize: 12 }} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
+                <Tooltip
+                  contentStyle={{ fontSize: 12, borderRadius: 8, border: "1px solid hsl(var(--border))" }}
+                  formatter={(v: number) => [v, "Bookings"]}
+                />
+                <Bar dataKey="count" fill="hsl(var(--chart-1))" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          )}
+        </CardContent>
+      </Card>
 
       {/* Bookings per Location per Month */}
       <Card className="border border-card-border">
@@ -150,7 +153,7 @@ export function Dashboard() {
         </CardHeader>
         <CardContent>
           {locMonthLoading ? <Skeleton className="h-48 w-full" /> : !locationMonthChart.length ? (
-            <p className="text-muted-foreground text-sm py-6 text-center">No data for the last 6 months</p>
+            <p className="text-muted-foreground text-sm py-6 text-center">No data for the selected period</p>
           ) : (
             <ResponsiveContainer width="100%" height={200}>
               <BarChart data={locationMonthChart} margin={{ top: 4, right: 4, bottom: 4, left: -20 }}>
@@ -173,16 +176,17 @@ export function Dashboard() {
         </CardHeader>
         <CardContent>
           {convLoading ? <Skeleton className="h-48 w-full" /> : !conversionData?.length ? (
-            <p className="text-muted-foreground text-sm py-6 text-center">No data for the last 6 months</p>
+            <p className="text-muted-foreground text-sm py-6 text-center">No data for the selected period</p>
           ) : (
             <>
               <ResponsiveContainer width="100%" height={180}>
                 <LineChart data={conversionData} margin={{ top: 4, right: 16, bottom: 4, left: -20 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                  <XAxis dataKey="month" tick={{ fontSize: 12 }} tickFormatter={(v: string) => v.substring(5)} />
+                  <XAxis dataKey="month" tick={{ fontSize: 12 }} tickFormatter={(v: string) => monthLabel(v)} />
                   <YAxis allowDecimals={false} tick={{ fontSize: 12 }} domain={[0, 100]} tickFormatter={(v: number) => `${v}%`} />
                   <Tooltip
                     contentStyle={{ fontSize: 12, borderRadius: 8, border: "1px solid hsl(var(--border))" }}
+                    labelFormatter={(v: string) => monthLabel(v)}
                     formatter={(v: number, name: string) => name === "rate" ? [`${v}%`, "Conversion Rate"] : [v, name === "total" ? "Total Bookings" : "Purchased"]}
                   />
                   <Legend wrapperStyle={{ fontSize: 12 }} formatter={(v: string) => v === "rate" ? "Conversion Rate %" : v === "total" ? "Total Bookings" : "Purchased"} />

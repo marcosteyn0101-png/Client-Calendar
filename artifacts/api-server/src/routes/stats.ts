@@ -12,7 +12,13 @@ import {
 
 const router: IRouter = Router();
 
+function getMonthsBack(req: { query: Record<string, unknown> }, defaultMonths = 6): number {
+  const m = parseInt(String(req.query.months ?? ""), 10);
+  return m > 0 ? m : defaultMonths;
+}
+
 router.get("/stats/summary", async (req, res): Promise<void> => {
+  const months = getMonthsBack(req);
   const now = new Date();
   const year = now.getFullYear();
   const month = String(now.getMonth() + 1).padStart(2, "0");
@@ -30,7 +36,8 @@ router.get("/stats/summary", async (req, res): Promise<void> => {
       cancelled: sql<number>`count(*) filter (where ${bookingsTable.status} = 'cancelled')`,
       revenue: sql<number>`coalesce(sum(${bookingsTable.price}::numeric), 0)`,
     })
-    .from(bookingsTable);
+    .from(bookingsTable)
+    .where(sql`${bookingsTable.bookingDate} >= (current_date - (${months} || ' months')::interval)`);
 
   const [upcomingCount] = await db
     .select({ count: count() })
@@ -52,6 +59,8 @@ router.get("/stats/summary", async (req, res): Promise<void> => {
 });
 
 router.get("/stats/by-location", async (req, res): Promise<void> => {
+  const months = getMonthsBack(req);
+
   const rows = await db
     .select({
       locationId: bookingsTable.locationId,
@@ -60,6 +69,7 @@ router.get("/stats/by-location", async (req, res): Promise<void> => {
     })
     .from(bookingsTable)
     .leftJoin(locationsTable, eq(bookingsTable.locationId, locationsTable.id))
+    .where(sql`${bookingsTable.bookingDate} >= (current_date - (${months} || ' months')::interval)`)
     .groupBy(bookingsTable.locationId, locationsTable.name)
     .orderBy(bookingsTable.locationId);
 
@@ -88,6 +98,8 @@ router.get("/stats/by-status", async (req, res): Promise<void> => {
 });
 
 router.get("/stats/by-location-month", async (req, res): Promise<void> => {
+  const months = getMonthsBack(req);
+
   const rows = await db
     .select({
       month: sql<string>`to_char(${bookingsTable.bookingDate}, 'YYYY-MM')`,
@@ -97,7 +109,7 @@ router.get("/stats/by-location-month", async (req, res): Promise<void> => {
     })
     .from(bookingsTable)
     .leftJoin(locationsTable, eq(bookingsTable.locationId, locationsTable.id))
-    .where(sql`${bookingsTable.bookingDate} >= (current_date - interval '6 months')`)
+    .where(sql`${bookingsTable.bookingDate} >= (current_date - (${months} || ' months')::interval)`)
     .groupBy(
       sql`to_char(${bookingsTable.bookingDate}, 'YYYY-MM')`,
       bookingsTable.locationId,
@@ -118,6 +130,8 @@ router.get("/stats/by-location-month", async (req, res): Promise<void> => {
 });
 
 router.get("/stats/conversion", async (req, res): Promise<void> => {
+  const months = getMonthsBack(req);
+
   const rows = await db
     .select({
       month: sql<string>`to_char(${bookingsTable.bookingDate}, 'YYYY-MM')`,
@@ -125,7 +139,7 @@ router.get("/stats/conversion", async (req, res): Promise<void> => {
       purchased: sql<number>`count(*) filter (where ${bookingsTable.purchased} = true)`,
     })
     .from(bookingsTable)
-    .where(sql`${bookingsTable.bookingDate} >= (current_date - interval '6 months')`)
+    .where(sql`${bookingsTable.bookingDate} >= (current_date - (${months} || ' months')::interval)`)
     .groupBy(sql`to_char(${bookingsTable.bookingDate}, 'YYYY-MM')`)
     .orderBy(sql`to_char(${bookingsTable.bookingDate}, 'YYYY-MM')`);
 

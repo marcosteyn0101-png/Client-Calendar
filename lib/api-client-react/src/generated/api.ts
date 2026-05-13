@@ -23,6 +23,10 @@ import type {
   BookingInput,
   BookingUpdate,
   ConversionStat,
+  GetStatsByLocationMonthParams,
+  GetStatsByLocationParams,
+  GetStatsConversionParams,
+  GetStatsSummaryParams,
   HandleBrowserLoginCallbackParams,
   HealthStatus,
   ListBookingsParams,
@@ -984,41 +988,57 @@ export function useListLocations<
 /**
  * @summary Get dashboard summary stats
  */
-export const getGetStatsSummaryUrl = () => {
-  return `/api/stats/summary`;
+export const getGetStatsSummaryUrl = (params?: GetStatsSummaryParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/stats/summary?${stringifiedParams}`
+    : `/api/stats/summary`;
 };
 
 export const getStatsSummary = async (
+  params?: GetStatsSummaryParams,
   options?: RequestInit,
 ): Promise<StatsSummary> => {
-  return customFetch<StatsSummary>(getGetStatsSummaryUrl(), {
+  return customFetch<StatsSummary>(getGetStatsSummaryUrl(params), {
     ...options,
     method: "GET",
   });
 };
 
-export const getGetStatsSummaryQueryKey = () => {
-  return [`/api/stats/summary`] as const;
+export const getGetStatsSummaryQueryKey = (params?: GetStatsSummaryParams) => {
+  return [`/api/stats/summary`, ...(params ? [params] : [])] as const;
 };
 
 export const getGetStatsSummaryQueryOptions = <
   TData = Awaited<ReturnType<typeof getStatsSummary>>,
   TError = ErrorType<unknown>,
->(options?: {
-  query?: UseQueryOptions<
-    Awaited<ReturnType<typeof getStatsSummary>>,
-    TError,
-    TData
-  >;
-  request?: SecondParameter<typeof customFetch>;
-}) => {
+>(
+  params?: GetStatsSummaryParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getStatsSummary>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetStatsSummaryQueryKey();
+  const queryKey = queryOptions?.queryKey ?? getGetStatsSummaryQueryKey(params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof getStatsSummary>>> = ({
     signal,
-  }) => getStatsSummary({ signal, ...requestOptions });
+  }) => getStatsSummary(params, { signal, ...requestOptions });
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof getStatsSummary>>,
@@ -1039,15 +1059,18 @@ export type GetStatsSummaryQueryError = ErrorType<unknown>;
 export function useGetStatsSummary<
   TData = Awaited<ReturnType<typeof getStatsSummary>>,
   TError = ErrorType<unknown>,
->(options?: {
-  query?: UseQueryOptions<
-    Awaited<ReturnType<typeof getStatsSummary>>,
-    TError,
-    TData
-  >;
-  request?: SecondParameter<typeof customFetch>;
-}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-  const queryOptions = getGetStatsSummaryQueryOptions(options);
+>(
+  params?: GetStatsSummaryParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getStatsSummary>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetStatsSummaryQueryOptions(params, options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;
@@ -1059,41 +1082,60 @@ export function useGetStatsSummary<
 /**
  * @summary Get booking counts grouped by location
  */
-export const getGetStatsByLocationUrl = () => {
-  return `/api/stats/by-location`;
+export const getGetStatsByLocationUrl = (params?: GetStatsByLocationParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/stats/by-location?${stringifiedParams}`
+    : `/api/stats/by-location`;
 };
 
 export const getStatsByLocation = async (
+  params?: GetStatsByLocationParams,
   options?: RequestInit,
 ): Promise<LocationStat[]> => {
-  return customFetch<LocationStat[]>(getGetStatsByLocationUrl(), {
+  return customFetch<LocationStat[]>(getGetStatsByLocationUrl(params), {
     ...options,
     method: "GET",
   });
 };
 
-export const getGetStatsByLocationQueryKey = () => {
-  return [`/api/stats/by-location`] as const;
+export const getGetStatsByLocationQueryKey = (
+  params?: GetStatsByLocationParams,
+) => {
+  return [`/api/stats/by-location`, ...(params ? [params] : [])] as const;
 };
 
 export const getGetStatsByLocationQueryOptions = <
   TData = Awaited<ReturnType<typeof getStatsByLocation>>,
   TError = ErrorType<unknown>,
->(options?: {
-  query?: UseQueryOptions<
-    Awaited<ReturnType<typeof getStatsByLocation>>,
-    TError,
-    TData
-  >;
-  request?: SecondParameter<typeof customFetch>;
-}) => {
+>(
+  params?: GetStatsByLocationParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getStatsByLocation>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetStatsByLocationQueryKey();
+  const queryKey =
+    queryOptions?.queryKey ?? getGetStatsByLocationQueryKey(params);
 
   const queryFn: QueryFunction<
     Awaited<ReturnType<typeof getStatsByLocation>>
-  > = ({ signal }) => getStatsByLocation({ signal, ...requestOptions });
+  > = ({ signal }) => getStatsByLocation(params, { signal, ...requestOptions });
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof getStatsByLocation>>,
@@ -1114,15 +1156,18 @@ export type GetStatsByLocationQueryError = ErrorType<unknown>;
 export function useGetStatsByLocation<
   TData = Awaited<ReturnType<typeof getStatsByLocation>>,
   TError = ErrorType<unknown>,
->(options?: {
-  query?: UseQueryOptions<
-    Awaited<ReturnType<typeof getStatsByLocation>>,
-    TError,
-    TData
-  >;
-  request?: SecondParameter<typeof customFetch>;
-}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-  const queryOptions = getGetStatsByLocationQueryOptions(options);
+>(
+  params?: GetStatsByLocationParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getStatsByLocation>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetStatsByLocationQueryOptions(params, options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;
@@ -1209,42 +1254,66 @@ export function useGetStatsByStatus<
 /**
  * @summary Get booking counts per location per month (last 6 months)
  */
-export const getGetStatsByLocationMonthUrl = () => {
-  return `/api/stats/by-location-month`;
+export const getGetStatsByLocationMonthUrl = (
+  params?: GetStatsByLocationMonthParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/stats/by-location-month?${stringifiedParams}`
+    : `/api/stats/by-location-month`;
 };
 
 export const getStatsByLocationMonth = async (
+  params?: GetStatsByLocationMonthParams,
   options?: RequestInit,
 ): Promise<LocationMonthStat[]> => {
-  return customFetch<LocationMonthStat[]>(getGetStatsByLocationMonthUrl(), {
-    ...options,
-    method: "GET",
-  });
+  return customFetch<LocationMonthStat[]>(
+    getGetStatsByLocationMonthUrl(params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
 };
 
-export const getGetStatsByLocationMonthQueryKey = () => {
-  return [`/api/stats/by-location-month`] as const;
+export const getGetStatsByLocationMonthQueryKey = (
+  params?: GetStatsByLocationMonthParams,
+) => {
+  return [`/api/stats/by-location-month`, ...(params ? [params] : [])] as const;
 };
 
 export const getGetStatsByLocationMonthQueryOptions = <
   TData = Awaited<ReturnType<typeof getStatsByLocationMonth>>,
   TError = ErrorType<unknown>,
->(options?: {
-  query?: UseQueryOptions<
-    Awaited<ReturnType<typeof getStatsByLocationMonth>>,
-    TError,
-    TData
-  >;
-  request?: SecondParameter<typeof customFetch>;
-}) => {
+>(
+  params?: GetStatsByLocationMonthParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getStatsByLocationMonth>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
   const queryKey =
-    queryOptions?.queryKey ?? getGetStatsByLocationMonthQueryKey();
+    queryOptions?.queryKey ?? getGetStatsByLocationMonthQueryKey(params);
 
   const queryFn: QueryFunction<
     Awaited<ReturnType<typeof getStatsByLocationMonth>>
-  > = ({ signal }) => getStatsByLocationMonth({ signal, ...requestOptions });
+  > = ({ signal }) =>
+    getStatsByLocationMonth(params, { signal, ...requestOptions });
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof getStatsByLocationMonth>>,
@@ -1265,15 +1334,18 @@ export type GetStatsByLocationMonthQueryError = ErrorType<unknown>;
 export function useGetStatsByLocationMonth<
   TData = Awaited<ReturnType<typeof getStatsByLocationMonth>>,
   TError = ErrorType<unknown>,
->(options?: {
-  query?: UseQueryOptions<
-    Awaited<ReturnType<typeof getStatsByLocationMonth>>,
-    TError,
-    TData
-  >;
-  request?: SecondParameter<typeof customFetch>;
-}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-  const queryOptions = getGetStatsByLocationMonthQueryOptions(options);
+>(
+  params?: GetStatsByLocationMonthParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getStatsByLocationMonth>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetStatsByLocationMonthQueryOptions(params, options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;
@@ -1285,41 +1357,60 @@ export function useGetStatsByLocationMonth<
 /**
  * @summary Get sales conversion rate per month (last 6 months)
  */
-export const getGetStatsConversionUrl = () => {
-  return `/api/stats/conversion`;
+export const getGetStatsConversionUrl = (params?: GetStatsConversionParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/stats/conversion?${stringifiedParams}`
+    : `/api/stats/conversion`;
 };
 
 export const getStatsConversion = async (
+  params?: GetStatsConversionParams,
   options?: RequestInit,
 ): Promise<ConversionStat[]> => {
-  return customFetch<ConversionStat[]>(getGetStatsConversionUrl(), {
+  return customFetch<ConversionStat[]>(getGetStatsConversionUrl(params), {
     ...options,
     method: "GET",
   });
 };
 
-export const getGetStatsConversionQueryKey = () => {
-  return [`/api/stats/conversion`] as const;
+export const getGetStatsConversionQueryKey = (
+  params?: GetStatsConversionParams,
+) => {
+  return [`/api/stats/conversion`, ...(params ? [params] : [])] as const;
 };
 
 export const getGetStatsConversionQueryOptions = <
   TData = Awaited<ReturnType<typeof getStatsConversion>>,
   TError = ErrorType<unknown>,
->(options?: {
-  query?: UseQueryOptions<
-    Awaited<ReturnType<typeof getStatsConversion>>,
-    TError,
-    TData
-  >;
-  request?: SecondParameter<typeof customFetch>;
-}) => {
+>(
+  params?: GetStatsConversionParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getStatsConversion>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetStatsConversionQueryKey();
+  const queryKey =
+    queryOptions?.queryKey ?? getGetStatsConversionQueryKey(params);
 
   const queryFn: QueryFunction<
     Awaited<ReturnType<typeof getStatsConversion>>
-  > = ({ signal }) => getStatsConversion({ signal, ...requestOptions });
+  > = ({ signal }) => getStatsConversion(params, { signal, ...requestOptions });
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof getStatsConversion>>,
@@ -1340,15 +1431,18 @@ export type GetStatsConversionQueryError = ErrorType<unknown>;
 export function useGetStatsConversion<
   TData = Awaited<ReturnType<typeof getStatsConversion>>,
   TError = ErrorType<unknown>,
->(options?: {
-  query?: UseQueryOptions<
-    Awaited<ReturnType<typeof getStatsConversion>>,
-    TError,
-    TData
-  >;
-  request?: SecondParameter<typeof customFetch>;
-}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-  const queryOptions = getGetStatsConversionQueryOptions(options);
+>(
+  params?: GetStatsConversionParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getStatsConversion>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetStatsConversionQueryOptions(params, options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

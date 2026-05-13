@@ -177,3 +177,31 @@ export type ListBookingsParams = {
    */
   month?: string;
 };
+
+export type GetStatsSummaryParams = {
+  /**
+   * Number of months to look back (default 6)
+   */
+  months?: number;
+};
+
+export type GetStatsByLocationParams = {
+  /**
+   * Number of months to look back (default 6)
+   */
+  months?: number;
+};
+
+export type GetStatsByLocationMonthParams = {
+  /**
+   * Number of months to look back (default 6)
+   */
+  months?: number;
+};
+
+export type GetStatsConversionParams = {
+  /**
+   * Number of months to look back (default 6)
+   */
+  months?: number;
+};

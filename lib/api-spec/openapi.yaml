@@ -233,6 +233,13 @@ paths:
       operationId: getStatsSummary
       tags: [stats]
       summary: Get dashboard summary stats
+      parameters:
+        - name: months
+          in: query
+          required: false
+          description: Number of months to look back (default 6)
+          schema:
+            type: integer
       responses:
         "200":
           description: Summary statistics
@@ -246,6 +253,13 @@ paths:
       operationId: getStatsByLocation
       tags: [stats]
       summary: Get booking counts grouped by location
+      parameters:
+        - name: months
+          in: query
+          required: false
+          description: Number of months to look back (default 6)
+          schema:
+            type: integer
       responses:
         "200":
           description: Bookings by location
@@ -276,6 +290,13 @@ paths:
       operationId: getStatsByLocationMonth
       tags: [stats]
       summary: Get booking counts per location per month (last 6 months)
+      parameters:
+        - name: months
+          in: query
+          required: false
+          description: Number of months to look back (default 6)
+          schema:
+            type: integer
       responses:
         "200":
           description: Bookings by location per month
@@ -291,6 +312,13 @@ paths:
       operationId: getStatsConversion
       tags: [stats]
       summary: Get sales conversion rate per month (last 6 months)
+      parameters:
+        - name: months
+          in: query
+          required: false
+          description: Number of months to look back (default 6)
+          schema:
+            type: integer
       responses:
         "200":
           description: Conversion stats per month
