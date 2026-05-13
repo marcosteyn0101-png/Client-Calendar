@@ -7,7 +7,7 @@ interface AuthState {
   user: AuthUser | null;
   isLoading: boolean;
   isAuthenticated: boolean;
-  login: () => void;
+  loginWithCredentials: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
   logout: () => void;
 }
 
@@ -41,10 +41,26 @@ export function useAuth(): AuthState {
     };
   }, []);
 
-  const login = useCallback(() => {
-    // Use current pathname as the returnTo so OIDC redirects back to the right base path
-    const returnTo = window.location.pathname || "/";
-    window.location.href = `/api/login?returnTo=${encodeURIComponent(returnTo)}`;
+  const loginWithCredentials = useCallback(async (email: string, password: string) => {
+    try {
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await res.json() as { user?: AuthUser; error?: string };
+
+      if (!res.ok || !data.user) {
+        return { success: false, error: data.error ?? "Login failed" };
+      }
+
+      setUser(data.user);
+      return { success: true };
+    } catch {
+      return { success: false, error: "Unable to connect. Please try again." };
+    }
   }, []);
 
   const logout = useCallback(() => {
@@ -55,7 +71,7 @@ export function useAuth(): AuthState {
     user,
     isLoading,
     isAuthenticated: !!user,
-    login,
+    loginWithCredentials,
     logout,
   };
 }

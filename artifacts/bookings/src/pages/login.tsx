@@ -1,7 +1,23 @@
+import { useState } from "react";
 import { useAuth } from "@workspace/replit-auth-web";
 
 export function Login() {
-  const { login } = useAuth();
+  const { loginWithCredentials } = useAuth();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+    const result = await loginWithCredentials(email, password);
+    if (!result.success) {
+      setError(result.error ?? "Login failed");
+    }
+    setLoading(false);
+  }
 
   return (
     <div className="min-h-screen flex font-sans">
@@ -10,7 +26,6 @@ export function Login() {
         className="hidden md:flex flex-col items-center justify-center w-1/2 relative overflow-hidden"
         style={{ background: "hsl(343 82% 23%)" }}
       >
-        {/* Zebra pattern layer */}
         <div
           className="absolute inset-0"
           style={{
@@ -20,7 +35,6 @@ export function Login() {
             opacity: 0.18,
           }}
         />
-        {/* Gradient overlay for depth */}
         <div
           className="absolute inset-0"
           style={{
@@ -28,14 +42,12 @@ export function Login() {
               "linear-gradient(160deg, rgba(108,11,38,0.55) 0%, rgba(27,23,23,0.75) 100%)",
           }}
         />
-
-        {/* Logo + tagline */}
         <div className="relative z-10 flex flex-col items-center px-10 text-center">
           <img
             src={`${import.meta.env.BASE_URL}logo.png`}
             alt="The Wedding Collective"
             className="w-full max-w-sm h-auto object-contain mb-8"
-            style={{ maxWidth: "85%" }}
+            style={{ maxWidth: "85%", filter: "brightness(0) invert(1)" }}
           />
           <p
             className="font-accent text-4xl leading-relaxed max-w-xs"
@@ -45,8 +57,6 @@ export function Login() {
             Town boutiques
           </p>
         </div>
-
-        {/* Bottom decorative strip */}
         <div
           className="absolute bottom-0 left-0 right-0 h-1"
           style={{ background: "rgba(253,225,227,0.25)" }}
@@ -54,8 +64,10 @@ export function Login() {
       </div>
 
       {/* ── Right panel: login form ── */}
-      <div className="flex-1 flex items-center justify-center p-8 relative overflow-hidden" style={{ background: "hsl(30 50% 98%)" }}>
-        {/* Subtle zebra pattern watermark (mobile + desktop) */}
+      <div
+        className="flex-1 flex items-center justify-center p-8 relative overflow-hidden"
+        style={{ background: "hsl(30 50% 98%)" }}
+      >
         <div
           className="absolute inset-0 md:hidden"
           style={{
@@ -76,7 +88,7 @@ export function Login() {
               src={`${import.meta.env.BASE_URL}logo.png`}
               alt="The Wedding Collective"
               className="w-full h-auto object-contain"
-              style={{ maxHeight: 120 }}
+              style={{ maxHeight: 120, filter: "brightness(0) invert(1)" }}
             />
           </div>
 
@@ -90,15 +102,81 @@ export function Login() {
             Sign in to access the booking system
           </p>
 
-          <button
-            onClick={() => login()}
-            className="w-full rounded-lg py-3.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90 active:opacity-80"
-            style={{ background: "hsl(343 82% 23%)" }}
-          >
-            Sign in to continue
-          </button>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label
+                htmlFor="email"
+                className="block text-sm font-medium mb-1.5"
+                style={{ color: "hsl(0 8% 20%)" }}
+              >
+                Email address
+              </label>
+              <input
+                id="email"
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full rounded-lg px-4 py-3 text-sm border outline-none transition-colors"
+                style={{
+                  borderColor: error ? "hsl(0 60% 50%)" : "hsl(30 18% 85%)",
+                  background: "white",
+                  color: "hsl(0 8% 10%)",
+                }}
+                onFocus={(e) => (e.currentTarget.style.borderColor = "hsl(343 82% 23%)")}
+                onBlur={(e) => (e.currentTarget.style.borderColor = error ? "hsl(0 60% 50%)" : "hsl(30 18% 85%)")}
+                placeholder="you@example.com"
+              />
+            </div>
 
-          <p className="text-center text-xs mt-6" style={{ color: "hsl(0 6% 55%)" }}>
+            <div>
+              <label
+                htmlFor="password"
+                className="block text-sm font-medium mb-1.5"
+                style={{ color: "hsl(0 8% 20%)" }}
+              >
+                Password
+              </label>
+              <input
+                id="password"
+                type="password"
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full rounded-lg px-4 py-3 text-sm border outline-none transition-colors"
+                style={{
+                  borderColor: error ? "hsl(0 60% 50%)" : "hsl(30 18% 85%)",
+                  background: "white",
+                  color: "hsl(0 8% 10%)",
+                }}
+                onFocus={(e) => (e.currentTarget.style.borderColor = "hsl(343 82% 23%)")}
+                onBlur={(e) => (e.currentTarget.style.borderColor = error ? "hsl(0 60% 50%)" : "hsl(30 18% 85%)")}
+                placeholder="••••••••"
+              />
+            </div>
+
+            {error && (
+              <p className="text-sm" style={{ color: "hsl(0 60% 50%)" }}>
+                {error}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full rounded-lg py-3.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90 active:opacity-80 disabled:opacity-60"
+              style={{ background: "hsl(343 82% 23%)" }}
+            >
+              {loading ? "Signing in…" : "Sign in"}
+            </button>
+          </form>
+
+          <p
+            className="text-center text-xs mt-6"
+            style={{ color: "hsl(0 6% 55%)" }}
+          >
             Secure access · Staff only
           </p>
         </div>
