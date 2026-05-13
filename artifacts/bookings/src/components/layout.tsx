@@ -91,7 +91,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <img
           src={`${import.meta.env.BASE_URL}logo-mobile.png`}
           alt="The Wedding Collective"
-          className="h-9 w-9 object-contain"
+          className="h-8 w-auto object-contain"
+          style={{ filter: "brightness(0) invert(1)" }}
         />
         <button
           onClick={() => setSidebarOpen(!sidebarOpen)}
@@ -124,7 +125,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <img
             src={`${import.meta.env.BASE_URL}logo.png`}
             alt="The Wedding Collective"
-            className="h-14 w-14 object-contain"
+            className="w-full h-auto object-contain"
+            style={{ maxHeight: 52, filter: "brightness(0) invert(1)" }}
           />
         </div>
 
