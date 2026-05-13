@@ -19,6 +19,7 @@ export interface AuthUser {
   lastName: string | null;
   /** @nullable */
   profileImageUrl: string | null;
+  role?: string | null;
 }
 
 export interface AuthUserEnvelope {

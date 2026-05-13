@@ -14,10 +14,13 @@ import {
 } from "lucide-react";
 import { useAuth } from "@workspace/replit-auth-web";
 
-const navItems = [
+const baseNavItems = [
   { label: "Dashboard", href: "/", icon: LayoutDashboard },
   { label: "Calendar", href: "/calendar", icon: Calendar },
   { label: "Manage Bookings", href: "/bookings", icon: BookOpen },
+];
+
+const adminNavItems = [
   { label: "Staff", href: "/staff", icon: Users },
 ];
 
@@ -25,6 +28,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [location] = useLocation();
   const { user, logout } = useAuth();
+
+  const navItems = [
+    ...baseNavItems,
+    ...(user?.role === "admin" ? adminNavItems : []),
+  ];
 
   const initials = user?.firstName && user?.lastName
     ? `${user.firstName[0]}${user.lastName[0]}`

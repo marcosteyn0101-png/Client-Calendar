@@ -187,6 +187,7 @@ export function StaffPage() {
   const { data: staff, isLoading } = useQuery<StaffMember[]>({
     queryKey: ["staff"],
     queryFn: () => apiFetch("/api/staff"),
+    enabled: user?.role === "admin",
   });
 
   const { mutate: deleteStaff } = useMutation({
@@ -199,6 +200,14 @@ export function StaffPage() {
     },
     onError: (e: Error) => toast({ title: e.message, variant: "destructive" }),
   });
+
+  if (user?.role !== "admin") {
+    return (
+      <div className="max-w-3xl mx-auto py-20 text-center">
+        <p className="text-muted-foreground text-sm">You don't have permission to view this page.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">

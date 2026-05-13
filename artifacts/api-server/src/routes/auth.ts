@@ -23,10 +23,37 @@ function setSessionCookie(res: Response, sid: string) {
   });
 }
 
-router.get("/auth/user", (req: Request, res: Response) => {
+router.get("/auth/user", async (req: Request, res: Response) => {
+  if (!req.isAuthenticated()) {
+    res.json(GetCurrentAuthUserResponse.parse({ user: null }));
+    return;
+  }
+
+  const [staff] = await db
+    .select({
+      id: staffTable.id,
+      email: staffTable.email,
+      name: staffTable.name,
+      role: staffTable.role,
+    })
+    .from(staffTable)
+    .where(eq(staffTable.id, req.user.id));
+
+  if (!staff) {
+    res.json(GetCurrentAuthUserResponse.parse({ user: null }));
+    return;
+  }
+
   res.json(
     GetCurrentAuthUserResponse.parse({
-      user: req.isAuthenticated() ? req.user : null,
+      user: {
+        id: staff.id,
+        email: staff.email,
+        firstName: staff.name,
+        lastName: null,
+        profileImageUrl: null,
+        role: staff.role,
+      },
     }),
   );
 });
@@ -62,6 +89,7 @@ router.post("/login", async (req: Request, res: Response) => {
       firstName: staff.name,
       lastName: null,
       profileImageUrl: null,
+      role: staff.role,
     },
   };
 
