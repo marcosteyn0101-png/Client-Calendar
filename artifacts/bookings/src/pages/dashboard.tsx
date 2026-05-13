@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
-import { CalendarDays, CheckCircle2, Clock, TrendingUp } from "lucide-react";
+import { CalendarDays, CheckCircle2, Clock } from "lucide-react";
 
 const STATUS_COLORS: Record<string, string> = {
   confirmed: "hsl(var(--chart-1))",
@@ -40,7 +40,6 @@ export function Dashboard() {
     { label: "Total Bookings", value: summary?.totalBookings, icon: CalendarDays, sub: "All time" },
     { label: "Confirmed", value: summary?.confirmedBookings, icon: CheckCircle2, sub: "Active appointments" },
     { label: "This Month", value: summary?.upcomingThisMonth, icon: Clock, sub: "Upcoming" },
-    { label: "Revenue", value: summary ? `R ${summary.totalRevenue.toLocaleString("en-ZA", { minimumFractionDigits: 0 })}` : undefined, icon: TrendingUp, sub: "Total collected" },
   ];
 
   return (
