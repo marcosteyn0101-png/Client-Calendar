@@ -32,4 +32,5 @@ export interface BookingInput {
   triedOnDressesBefore: string;
   howDidYouHear: string;
   budget: string;
+  purchased?: boolean;
 }

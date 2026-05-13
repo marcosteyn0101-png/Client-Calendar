@@ -22,10 +22,12 @@ import type {
   Booking,
   BookingInput,
   BookingUpdate,
+  ConversionStat,
   HandleBrowserLoginCallbackParams,
   HealthStatus,
   ListBookingsParams,
   Location,
+  LocationMonthStat,
   LocationStat,
   StatsSummary,
   StatusStat,
@@ -1196,6 +1198,157 @@ export function useGetStatsByStatus<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getGetStatsByStatusQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get booking counts per location per month (last 6 months)
+ */
+export const getGetStatsByLocationMonthUrl = () => {
+  return `/api/stats/by-location-month`;
+};
+
+export const getStatsByLocationMonth = async (
+  options?: RequestInit,
+): Promise<LocationMonthStat[]> => {
+  return customFetch<LocationMonthStat[]>(getGetStatsByLocationMonthUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetStatsByLocationMonthQueryKey = () => {
+  return [`/api/stats/by-location-month`] as const;
+};
+
+export const getGetStatsByLocationMonthQueryOptions = <
+  TData = Awaited<ReturnType<typeof getStatsByLocationMonth>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getStatsByLocationMonth>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetStatsByLocationMonthQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getStatsByLocationMonth>>
+  > = ({ signal }) => getStatsByLocationMonth({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getStatsByLocationMonth>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetStatsByLocationMonthQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getStatsByLocationMonth>>
+>;
+export type GetStatsByLocationMonthQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get booking counts per location per month (last 6 months)
+ */
+
+export function useGetStatsByLocationMonth<
+  TData = Awaited<ReturnType<typeof getStatsByLocationMonth>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getStatsByLocationMonth>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetStatsByLocationMonthQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get sales conversion rate per month (last 6 months)
+ */
+export const getGetStatsConversionUrl = () => {
+  return `/api/stats/conversion`;
+};
+
+export const getStatsConversion = async (
+  options?: RequestInit,
+): Promise<ConversionStat[]> => {
+  return customFetch<ConversionStat[]>(getGetStatsConversionUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetStatsConversionQueryKey = () => {
+  return [`/api/stats/conversion`] as const;
+};
+
+export const getGetStatsConversionQueryOptions = <
+  TData = Awaited<ReturnType<typeof getStatsConversion>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getStatsConversion>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetStatsConversionQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getStatsConversion>>
+  > = ({ signal }) => getStatsConversion({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getStatsConversion>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetStatsConversionQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getStatsConversion>>
+>;
+export type GetStatsConversionQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get sales conversion rate per month (last 6 months)
+ */
+
+export function useGetStatsConversion<
+  TData = Awaited<ReturnType<typeof getStatsConversion>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getStatsConversion>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetStatsConversionQueryOptions(options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

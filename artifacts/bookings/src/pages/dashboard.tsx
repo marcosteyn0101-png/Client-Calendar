@@ -1,9 +1,9 @@
 import { Link } from "wouter";
-import { useGetStatsSummary, useGetStatsByLocation, useGetStatsByStatus, useGetUpcomingBookings } from "@workspace/api-client-react";
+import { useGetStatsSummary, useGetStatsByLocation, useGetStatsByStatus, useGetUpcomingBookings, useGetStatsByLocationMonth, useGetStatsConversion } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, Legend, LineChart, Line, CartesianGrid } from "recharts";
 import { CalendarDays, CheckCircle2, Clock } from "lucide-react";
 
 const STATUS_COLORS: Record<string, string> = {
@@ -34,7 +34,24 @@ export function Dashboard() {
   const { data: summary, isLoading: summaryLoading } = useGetStatsSummary();
   const { data: byLocation, isLoading: locLoading } = useGetStatsByLocation();
   const { data: byStatus, isLoading: statusLoading } = useGetStatsByStatus();
+  const { data: byLocationMonth, isLoading: locMonthLoading } = useGetStatsByLocationMonth();
+  const { data: conversionData, isLoading: convLoading } = useGetStatsConversion();
   const { data: upcoming, isLoading: upLoading } = useGetUpcomingBookings();
+
+  // Transform flat location-month rows into chart-friendly pivoted data
+  const locationMonthChart = (() => {
+    if (!byLocationMonth) return [];
+    const months: Record<string, Record<string, number>> = {};
+    const locationNames = new Set<string>();
+    byLocationMonth.forEach(({ month, locationName, count }) => {
+      if (!months[month]) months[month] = {};
+      months[month][locationName] = count;
+      locationNames.add(locationName);
+    });
+    return Object.entries(months)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([month, counts]) => ({ month: month.substring(5), ...counts }));
+  })();
 
   const stats = [
     { label: "Total Bookings", value: summary?.totalBookings, icon: CalendarDays, sub: "All time" },
@@ -125,6 +142,60 @@ export function Dashboard() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Bookings per Location per Month */}
+      <Card className="border border-card-border">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-base font-semibold">Bookings per Location per Month</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {locMonthLoading ? <Skeleton className="h-48 w-full" /> : !locationMonthChart.length ? (
+            <p className="text-muted-foreground text-sm py-6 text-center">No data for the last 6 months</p>
+          ) : (
+            <ResponsiveContainer width="100%" height={200}>
+              <BarChart data={locationMonthChart} margin={{ top: 4, right: 4, bottom: 4, left: -20 }}>
+                <XAxis dataKey="month" tick={{ fontSize: 12 }} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
+                <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8, border: "1px solid hsl(var(--border))" }} />
+                <Legend wrapperStyle={{ fontSize: 12 }} />
+                <Bar dataKey="Pretoria" fill="#4a90d9" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="Cape Town" fill="#e8824a" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Conversion Rate per Month */}
+      <Card className="border border-card-border">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-base font-semibold">Sales Conversion Rate per Month</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {convLoading ? <Skeleton className="h-48 w-full" /> : !conversionData?.length ? (
+            <p className="text-muted-foreground text-sm py-6 text-center">No data for the last 6 months</p>
+          ) : (
+            <>
+              <ResponsiveContainer width="100%" height={180}>
+                <LineChart data={conversionData} margin={{ top: 4, right: 16, bottom: 4, left: -20 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <XAxis dataKey="month" tick={{ fontSize: 12 }} tickFormatter={(v: string) => v.substring(5)} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 12 }} domain={[0, 100]} tickFormatter={(v: number) => `${v}%`} />
+                  <Tooltip
+                    contentStyle={{ fontSize: 12, borderRadius: 8, border: "1px solid hsl(var(--border))" }}
+                    formatter={(v: number, name: string) => name === "rate" ? [`${v}%`, "Conversion Rate"] : [v, name === "total" ? "Total Bookings" : "Purchased"]}
+                  />
+                  <Legend wrapperStyle={{ fontSize: 12 }} formatter={(v: string) => v === "rate" ? "Conversion Rate %" : v === "total" ? "Total Bookings" : "Purchased"} />
+                  <Bar dataKey="total" fill="hsl(var(--chart-2))" radius={[3, 3, 0, 0]} opacity={0.5} />
+                  <Bar dataKey="purchased" fill="hsl(var(--chart-1))" radius={[3, 3, 0, 0]} />
+                  <Line type="monotone" dataKey="rate" stroke="hsl(var(--primary))" strokeWidth={2} dot={{ r: 3 }} />
+                </LineChart>
+              </ResponsiveContainer>
+              <p className="text-xs text-muted-foreground mt-2 text-center">Bars show booking volumes · Line shows % who purchased</p>
+            </>
+          )}
+        </CardContent>
+      </Card>
 
       {/* Upcoming */}
       <Card className="border border-card-border">

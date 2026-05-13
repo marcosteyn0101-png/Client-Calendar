@@ -51,6 +51,7 @@ export interface Booking {
   triedOnDressesBefore: string;
   howDidYouHear: string;
   budget: string;
+  purchased?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -81,6 +82,7 @@ export interface BookingInput {
   triedOnDressesBefore: string;
   howDidYouHear: string;
   budget: string;
+  purchased?: boolean;
 }
 
 export interface BookingUpdate {
@@ -108,6 +110,7 @@ export interface BookingUpdate {
   triedOnDressesBefore?: string;
   howDidYouHear?: string;
   budget?: string;
+  purchased?: boolean;
 }
 
 export interface Location {
@@ -135,6 +138,20 @@ export interface LocationStat {
 export interface StatusStat {
   status: string;
   count: number;
+}
+
+export interface LocationMonthStat {
+  month: string;
+  locationId: number;
+  locationName: string;
+  count: number;
+}
+
+export interface ConversionStat {
+  month: string;
+  total: number;
+  purchased: number;
+  rate: number;
 }
 
 /**

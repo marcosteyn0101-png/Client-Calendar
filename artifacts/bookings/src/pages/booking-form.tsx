@@ -31,6 +31,7 @@ type Booking = {
   triedOnDressesBefore: string;
   howDidYouHear: string;
   budget: string;
+  purchased?: boolean;
 };
 
 interface BookingFormProps {
@@ -87,6 +88,7 @@ export function BookingForm({ existingBooking, onCancel, onSaved }: BookingFormP
     triedOnDressesBefore: existingBooking?.triedOnDressesBefore ?? "No",
     howDidYouHear: existingBooking?.howDidYouHear ?? "",
     budget: existingBooking?.budget ?? "",
+    purchased: existingBooking?.purchased ?? false,
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -124,6 +126,7 @@ export function BookingForm({ existingBooking, onCancel, onSaved }: BookingFormP
     triedOnDressesBefore: form.triedOnDressesBefore,
     howDidYouHear: form.howDidYouHear,
     budget: form.budget,
+    purchased: form.purchased,
   });
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -274,6 +277,30 @@ export function BookingForm({ existingBooking, onCancel, onSaved }: BookingFormP
           <Input value={form.paymentReference} onChange={set("paymentReference")} placeholder="Reference number" />
         </Field>
       </Section>
+
+      <div className="border border-card-border rounded-xl bg-card p-5">
+        <h3 className="font-semibold text-sm text-foreground mb-4 pb-3 border-b border-card-border">Sales Outcome</h3>
+        <label className="flex items-center gap-3 cursor-pointer select-none">
+          <div
+            role="checkbox"
+            aria-checked={form.purchased}
+            tabIndex={0}
+            onClick={() => setForm(f => ({ ...f, purchased: !f.purchased }))}
+            onKeyDown={(e) => e.key === " " && setForm(f => ({ ...f, purchased: !f.purchased }))}
+            className="relative w-10 h-6 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary/40 flex-shrink-0"
+            style={{ background: form.purchased ? "hsl(var(--primary))" : "hsl(var(--muted))", cursor: "pointer" }}
+          >
+            <span
+              className="absolute top-1 left-1 w-4 h-4 bg-white rounded-full shadow transition-transform"
+              style={{ transform: form.purchased ? "translateX(16px)" : "translateX(0)" }}
+            />
+          </div>
+          <div>
+            <p className="text-sm font-medium text-foreground">Client Purchased</p>
+            <p className="text-xs text-muted-foreground">Mark if the client bought a dress or product during this appointment</p>
+          </div>
+        </label>
+      </div>
 
       <div className="border border-card-border rounded-xl bg-card p-5">
         <h3 className="font-semibold text-sm text-foreground mb-4 pb-3 border-b border-card-border">Notes</h3>

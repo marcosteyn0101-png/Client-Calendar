@@ -31,4 +31,5 @@ export interface BookingUpdate {
   triedOnDressesBefore?: string;
   howDidYouHear?: string;
   budget?: string;
+  purchased?: boolean;
 }

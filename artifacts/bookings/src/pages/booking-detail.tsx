@@ -190,6 +190,13 @@ export function BookingDetail() {
             <Detail label="Dress Size" value={booking.standardDressSize ?? null} />
             <Detail label="Tried On Before" value={booking.triedOnDressesBefore} />
             <Detail label="Budget" value={booking.budget} />
+            <Detail label="Client Purchased">
+              <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
+                booking.purchased ? "bg-emerald-100 text-emerald-800" : "bg-muted text-muted-foreground"
+              }`}>
+                {booking.purchased ? "✓ Purchased" : "No purchase"}
+              </span>
+            </Detail>
           </Section>
 
           <Section title="Payment">

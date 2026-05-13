@@ -5,6 +5,8 @@ import {
   GetStatsSummaryResponse,
   GetStatsByLocationResponse,
   GetStatsByStatusResponse,
+  GetStatsByLocationMonthResponse,
+  GetStatsConversionResponse,
   GetUpcomingBookingsResponse,
 } from "@workspace/api-zod";
 
@@ -83,6 +85,60 @@ router.get("/stats/by-status", async (req, res): Promise<void> => {
     .orderBy(bookingsTable.status);
 
   res.json(GetStatsByStatusResponse.parse(rows));
+});
+
+router.get("/stats/by-location-month", async (req, res): Promise<void> => {
+  const rows = await db
+    .select({
+      month: sql<string>`to_char(${bookingsTable.bookingDate}, 'YYYY-MM')`,
+      locationId: bookingsTable.locationId,
+      locationName: locationsTable.name,
+      count: count(),
+    })
+    .from(bookingsTable)
+    .leftJoin(locationsTable, eq(bookingsTable.locationId, locationsTable.id))
+    .where(sql`${bookingsTable.bookingDate} >= (current_date - interval '6 months')`)
+    .groupBy(
+      sql`to_char(${bookingsTable.bookingDate}, 'YYYY-MM')`,
+      bookingsTable.locationId,
+      locationsTable.name
+    )
+    .orderBy(sql`to_char(${bookingsTable.bookingDate}, 'YYYY-MM')`, bookingsTable.locationId);
+
+  res.json(
+    GetStatsByLocationMonthResponse.parse(
+      rows.map((r) => ({
+        month: r.month,
+        locationId: r.locationId,
+        locationName: r.locationName ?? "Unknown",
+        count: r.count,
+      }))
+    )
+  );
+});
+
+router.get("/stats/conversion", async (req, res): Promise<void> => {
+  const rows = await db
+    .select({
+      month: sql<string>`to_char(${bookingsTable.bookingDate}, 'YYYY-MM')`,
+      total: count(),
+      purchased: sql<number>`count(*) filter (where ${bookingsTable.purchased} = true)`,
+    })
+    .from(bookingsTable)
+    .where(sql`${bookingsTable.bookingDate} >= (current_date - interval '6 months')`)
+    .groupBy(sql`to_char(${bookingsTable.bookingDate}, 'YYYY-MM')`)
+    .orderBy(sql`to_char(${bookingsTable.bookingDate}, 'YYYY-MM')`);
+
+  res.json(
+    GetStatsConversionResponse.parse(
+      rows.map((r) => ({
+        month: r.month,
+        total: r.total,
+        purchased: Number(r.purchased),
+        rate: r.total > 0 ? Math.round((Number(r.purchased) / r.total) * 100) : 0,
+      }))
+    )
+  );
 });
 
 router.get("/stats/upcoming", async (req, res): Promise<void> => {

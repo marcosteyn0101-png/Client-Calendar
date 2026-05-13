@@ -84,7 +84,7 @@ export const ListBookingsResponseItem = zod.object({
   weddingDate: zod.coerce.date().nullish(),
   bookingTime: zod.string(),
   duration: zod.number(),
-  price: zod.coerce.number(),
+  price: zod.number(),
   paymentMethod: zod.string(),
   paymentStatus: zod.string(),
   paymentReference: zod.string().nullish(),
@@ -95,6 +95,7 @@ export const ListBookingsResponseItem = zod.object({
   triedOnDressesBefore: zod.string(),
   howDidYouHear: zod.string(),
   budget: zod.string(),
+  purchased: zod.boolean().optional(),
   createdAt: zod.coerce.date(),
   updatedAt: zod.coerce.date(),
 });
@@ -125,6 +126,7 @@ export const CreateBookingBody = zod.object({
   triedOnDressesBefore: zod.string(),
   howDidYouHear: zod.string(),
   budget: zod.string(),
+  purchased: zod.boolean().optional(),
 });
 
 /**
@@ -145,7 +147,7 @@ export const GetBookingResponse = zod.object({
   weddingDate: zod.coerce.date().nullish(),
   bookingTime: zod.string(),
   duration: zod.number(),
-  price: zod.coerce.number(),
+  price: zod.number(),
   paymentMethod: zod.string(),
   paymentStatus: zod.string(),
   paymentReference: zod.string().nullish(),
@@ -156,6 +158,7 @@ export const GetBookingResponse = zod.object({
   triedOnDressesBefore: zod.string(),
   howDidYouHear: zod.string(),
   budget: zod.string(),
+  purchased: zod.boolean().optional(),
   createdAt: zod.coerce.date(),
   updatedAt: zod.coerce.date(),
 });
@@ -188,6 +191,7 @@ export const UpdateBookingBody = zod.object({
   triedOnDressesBefore: zod.string().optional(),
   howDidYouHear: zod.string().optional(),
   budget: zod.string().optional(),
+  purchased: zod.boolean().optional(),
 });
 
 export const UpdateBookingResponse = zod.object({
@@ -201,7 +205,7 @@ export const UpdateBookingResponse = zod.object({
   weddingDate: zod.coerce.date().nullish(),
   bookingTime: zod.string(),
   duration: zod.number(),
-  price: zod.coerce.number(),
+  price: zod.number(),
   paymentMethod: zod.string(),
   paymentStatus: zod.string(),
   paymentReference: zod.string().nullish(),
@@ -212,6 +216,7 @@ export const UpdateBookingResponse = zod.object({
   triedOnDressesBefore: zod.string(),
   howDidYouHear: zod.string(),
   budget: zod.string(),
+  purchased: zod.boolean().optional(),
   createdAt: zod.coerce.date(),
   updatedAt: zod.coerce.date(),
 });
@@ -267,6 +272,32 @@ export const GetStatsByStatusResponseItem = zod.object({
 export const GetStatsByStatusResponse = zod.array(GetStatsByStatusResponseItem);
 
 /**
+ * @summary Get booking counts per location per month (last 6 months)
+ */
+export const GetStatsByLocationMonthResponseItem = zod.object({
+  month: zod.string(),
+  locationId: zod.number(),
+  locationName: zod.string(),
+  count: zod.number(),
+});
+export const GetStatsByLocationMonthResponse = zod.array(
+  GetStatsByLocationMonthResponseItem,
+);
+
+/**
+ * @summary Get sales conversion rate per month (last 6 months)
+ */
+export const GetStatsConversionResponseItem = zod.object({
+  month: zod.string(),
+  total: zod.number(),
+  purchased: zod.number(),
+  rate: zod.number(),
+});
+export const GetStatsConversionResponse = zod.array(
+  GetStatsConversionResponseItem,
+);
+
+/**
  * @summary Get next 10 upcoming bookings
  */
 export const GetUpcomingBookingsResponseItem = zod.object({
@@ -280,7 +311,7 @@ export const GetUpcomingBookingsResponseItem = zod.object({
   weddingDate: zod.coerce.date().nullish(),
   bookingTime: zod.string(),
   duration: zod.number(),
-  price: zod.coerce.number(),
+  price: zod.number(),
   paymentMethod: zod.string(),
   paymentStatus: zod.string(),
   paymentReference: zod.string().nullish(),
@@ -291,6 +322,7 @@ export const GetUpcomingBookingsResponseItem = zod.object({
   triedOnDressesBefore: zod.string(),
   howDidYouHear: zod.string(),
   budget: zod.string(),
+  purchased: zod.boolean().optional(),
   createdAt: zod.coerce.date(),
   updatedAt: zod.coerce.date(),
 });

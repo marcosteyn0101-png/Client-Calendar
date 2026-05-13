@@ -271,6 +271,36 @@ paths:
                 items:
                   $ref: "#/components/schemas/StatusStat"
 
+  /stats/by-location-month:
+    get:
+      operationId: getStatsByLocationMonth
+      tags: [stats]
+      summary: Get booking counts per location per month (last 6 months)
+      responses:
+        "200":
+          description: Bookings by location per month
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LocationMonthStat"
+
+  /stats/conversion:
+    get:
+      operationId: getStatsConversion
+      tags: [stats]
+      summary: Get sales conversion rate per month (last 6 months)
+      responses:
+        "200":
+          description: Conversion stats per month
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ConversionStat"
+
   /stats/upcoming:
     get:
       operationId: getUpcomingBookings
@@ -405,6 +435,8 @@ components:
           type: string
         budget:
           type: string
+        purchased:
+          type: boolean
         createdAt:
           type: string
           format: date-time
@@ -475,6 +507,8 @@ components:
           type: string
         budget:
           type: string
+        purchased:
+          type: boolean
 
     BookingUpdate:
       type: object
@@ -521,6 +555,8 @@ components:
           type: string
         budget:
           type: string
+        purchased:
+          type: boolean
 
     Location:
       type: object
@@ -575,3 +611,29 @@ components:
           type: string
         count:
           type: integer
+
+    LocationMonthStat:
+      type: object
+      required: [month, locationId, locationName, count]
+      properties:
+        month:
+          type: string
+        locationId:
+          type: integer
+        locationName:
+          type: string
+        count:
+          type: integer
+
+    ConversionStat:
+      type: object
+      required: [month, total, purchased, rate]
+      properties:
+        month:
+          type: string
+        total:
+          type: integer
+        purchased:
+          type: integer
+        rate:
+          type: number
