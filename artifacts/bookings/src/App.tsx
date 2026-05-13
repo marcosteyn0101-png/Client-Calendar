@@ -1,4 +1,4 @@
-import { Switch, Route, Router as WouterRouter } from "wouter";
+import { Switch, Route, Router as WouterRouter, Redirect } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -17,13 +17,19 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000 } },
 });
 
+function AdminRoute({ component: Component }: { component: React.ComponentType }) {
+  const { user } = useAuth();
+  if (user?.role !== "admin") return <Redirect to="/staff" />;
+  return <Component />;
+}
+
 function Router() {
   return (
     <Layout>
       <Switch>
         <Route path="/" component={Dashboard} />
         <Route path="/calendar" component={CalendarPage} />
-        <Route path="/bookings/new">{() => <BookingForm />}</Route>
+        <Route path="/bookings/new">{() => <AdminRoute component={BookingForm} />}</Route>
         <Route path="/bookings/:id" component={BookingDetail} />
         <Route path="/bookings" component={BookingsList} />
         <Route path="/staff" component={StaffPage} />

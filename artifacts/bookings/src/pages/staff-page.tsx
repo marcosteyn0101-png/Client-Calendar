@@ -1,11 +1,12 @@
 import { useState } from "react";
+import { Link } from "wouter";
 import { useAuth } from "@workspace/replit-auth-web";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
-import { UserPlus, Trash2, KeyRound, X, Users, AlertTriangle } from "lucide-react";
+import { UserPlus, Trash2, KeyRound, X, Users, AlertTriangle, CalendarPlus } from "lucide-react";
 
 interface StaffMember {
   id: string;
@@ -216,14 +217,21 @@ export function StaffPage() {
           <h1 className="text-2xl font-heading font-bold text-foreground">Staff Management</h1>
           <p className="text-sm text-muted-foreground mt-0.5">Add and manage staff accounts</p>
         </div>
-        {!showAddForm && (
-          <Button
-            onClick={() => setShowAddForm(true)}
-            style={{ background: "hsl(343 82% 23%)", color: "white" }}
-          >
-            <UserPlus className="w-4 h-4 mr-2" /> Add Staff
-          </Button>
-        )}
+        <div className="flex items-center gap-2">
+          <Link href="/bookings/new">
+            <Button variant="outline" className="gap-2">
+              <CalendarPlus className="w-4 h-4" /> New Booking
+            </Button>
+          </Link>
+          {!showAddForm && (
+            <Button
+              onClick={() => setShowAddForm(true)}
+              style={{ background: "hsl(343 82% 23%)", color: "white" }}
+            >
+              <UserPlus className="w-4 h-4 mr-2" /> Add Staff
+            </Button>
+          )}
+        </div>
       </div>
 
       {showAddForm && (

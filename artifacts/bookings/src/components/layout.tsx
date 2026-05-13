@@ -8,7 +8,6 @@ import {
   ChevronRight,
   Menu,
   X,
-  Plus,
   LogOut,
   Users,
   Bell,
@@ -130,19 +129,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
           />
         </div>
 
-        {/* New Booking button */}
-        <div className="px-3 py-4 shrink-0">
-          <Link href="/bookings/new" onClick={() => setSidebarOpen(false)}>
-            <button
-              className="w-full flex items-center justify-center gap-2 rounded-md px-3 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 active:opacity-80"
-              style={{ background: "hsl(var(--sidebar-primary))" }}
-            >
-              <Plus className="h-4 w-4" />
-              New Booking
-            </button>
-          </Link>
-        </div>
-
         {/* Nav */}
         <nav className="flex-1 px-3 space-y-0.5 overflow-y-auto">
           {navItems.map((item) => {
@@ -237,15 +223,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 : location === n.href || location.startsWith(n.href + "/")
             )?.label ?? ""}
           </div>
-          <Link href="/bookings/new">
-            <button
-              className="flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-              style={{ background: "hsl(var(--primary))" }}
-            >
-              <Plus className="h-4 w-4" />
-              New Booking
-            </button>
-          </Link>
         </header>
 
         <main
