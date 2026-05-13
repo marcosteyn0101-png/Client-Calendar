@@ -23,7 +23,7 @@ const baseNavItems = [
 ];
 
 const adminNavItems = [
-  { label: "Staff", href: "/staff", icon: Users },
+  { label: "Management Tools", href: "/staff", icon: Users },
 ];
 
 function NotificationToggle() {

@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
-import { UserPlus, Trash2, KeyRound, X, Users, AlertTriangle, CalendarPlus } from "lucide-react";
+import { UserPlus, Trash2, KeyRound, X, Users, AlertTriangle, CalendarPlus, Settings2, BookOpen } from "lucide-react";
 
 interface StaffMember {
   id: string;
@@ -211,18 +211,21 @@ export function StaffPage() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-heading font-bold text-foreground">Staff Management</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">Add and manage staff accounts</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Link href="/bookings/new">
-            <Button variant="outline" className="gap-2">
-              <CalendarPlus className="w-4 h-4" /> New Booking
-            </Button>
-          </Link>
+    <div className="max-w-3xl mx-auto space-y-8">
+
+      {/* Page title */}
+      <div>
+        <h1 className="text-2xl font-heading font-bold text-foreground">Management Tools</h1>
+        <p className="text-sm text-muted-foreground mt-0.5">Admin controls for staff and bookings</p>
+      </div>
+
+      {/* ── Section 1: Staff Management ── */}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Settings2 className="w-4 h-4 text-muted-foreground" />
+            <h2 className="text-base font-semibold text-foreground">Staff Management</h2>
+          </div>
           {!showAddForm && (
             <Button
               onClick={() => setShowAddForm(true)}
@@ -232,106 +235,130 @@ export function StaffPage() {
             </Button>
           )}
         </div>
-      </div>
 
-      {showAddForm && (
+        {showAddForm && (
+          <Card className="border border-card-border">
+            <CardHeader className="pb-2">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-base font-semibold">New Staff Member</CardTitle>
+                <button onClick={() => setShowAddForm(false)} className="text-muted-foreground hover:text-foreground">
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <AddStaffForm onClose={() => setShowAddForm(false)} />
+            </CardContent>
+          </Card>
+        )}
+
         <Card className="border border-card-border">
           <CardHeader className="pb-2">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-base font-semibold">New Staff Member</CardTitle>
-              <button onClick={() => setShowAddForm(false)} className="text-muted-foreground hover:text-foreground">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+            <CardTitle className="text-base font-semibold flex items-center gap-2">
+              <Users className="w-4 h-4" />
+              Staff Members {staff && <span className="text-muted-foreground font-normal text-sm">({staff.length})</span>}
+            </CardTitle>
           </CardHeader>
-          <CardContent>
-            <AddStaffForm onClose={() => setShowAddForm(false)} />
-          </CardContent>
-        </Card>
-      )}
-
-      <Card className="border border-card-border">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base font-semibold flex items-center gap-2">
-            <Users className="w-4 h-4" />
-            Staff Members {staff && <span className="text-muted-foreground font-normal text-sm">({staff.length})</span>}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="p-0">
-          {isLoading ? (
-            <div className="p-4 space-y-3">
-              {[1, 2, 3].map(i => <Skeleton key={i} className="h-14 w-full" />)}
-            </div>
-          ) : !staff?.length ? (
-            <p className="text-muted-foreground text-sm py-8 text-center">No staff members yet</p>
-          ) : (
-            <div className="divide-y divide-border">
-              {staff.map(member => (
-                <div key={member.id} className="flex items-center justify-between px-4 py-3">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <p className="font-medium text-sm text-foreground truncate">{member.name}</p>
-                      <span
-                        className="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded"
-                        style={
-                          member.role === "admin"
-                            ? { background: "hsl(343 82% 23%)", color: "white" }
-                            : { background: "hsl(30 25% 93%)", color: "hsl(0 8% 30%)" }
-                        }
+          <CardContent className="p-0">
+            {isLoading ? (
+              <div className="p-4 space-y-3">
+                {[1, 2, 3].map(i => <Skeleton key={i} className="h-14 w-full" />)}
+              </div>
+            ) : !staff?.length ? (
+              <p className="text-muted-foreground text-sm py-8 text-center">No staff members yet</p>
+            ) : (
+              <div className="divide-y divide-border">
+                {staff.map(member => (
+                  <div key={member.id} className="flex items-center justify-between px-4 py-3">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <p className="font-medium text-sm text-foreground truncate">{member.name}</p>
+                        <span
+                          className="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded"
+                          style={
+                            member.role === "admin"
+                              ? { background: "hsl(343 82% 23%)", color: "white" }
+                              : { background: "hsl(30 25% 93%)", color: "hsl(0 8% 30%)" }
+                          }
+                        >
+                          {member.role}
+                        </span>
+                        {member.id === user?.id && (
+                          <span className="text-[10px] text-muted-foreground">(you)</span>
+                        )}
+                      </div>
+                      <p className="text-xs text-muted-foreground truncate">{member.email}</p>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0 ml-3">
+                      <button
+                        onClick={() => setResetTarget(member)}
+                        title="Reset password"
+                        className="p-1.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
                       >
-                        {member.role}
-                      </span>
-                      {member.id === user?.id && (
-                        <span className="text-[10px] text-muted-foreground">(you)</span>
+                        <KeyRound className="w-3.5 h-3.5" />
+                      </button>
+                      {member.id !== user?.id && (
+                        deleteConfirm === member.id ? (
+                          <div className="flex items-center gap-1">
+                            <button
+                              onClick={() => deleteStaff(member.id)}
+                              className="text-xs font-medium px-2 py-1 rounded text-white"
+                              style={{ background: "hsl(0 60% 50%)" }}
+                            >
+                              Confirm
+                            </button>
+                            <button
+                              onClick={() => setDeleteConfirm(null)}
+                              className="text-xs font-medium px-2 py-1 rounded border border-border text-muted-foreground hover:text-foreground"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            onClick={() => setDeleteConfirm(member.id)}
+                            title="Remove staff member"
+                            className="p-1.5 rounded text-muted-foreground hover:text-red-500 hover:bg-red-50 transition-colors"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )
                       )}
                     </div>
-                    <p className="text-xs text-muted-foreground truncate">{member.email}</p>
                   </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </section>
 
-                  <div className="flex items-center gap-1 shrink-0 ml-3">
-                    <button
-                      onClick={() => setResetTarget(member)}
-                      title="Reset password"
-                      className="p-1.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
-                    >
-                      <KeyRound className="w-3.5 h-3.5" />
-                    </button>
-                    {member.id !== user?.id && (
-                      deleteConfirm === member.id ? (
-                        <div className="flex items-center gap-1">
-                          <button
-                            onClick={() => deleteStaff(member.id)}
-                            className="text-xs font-medium px-2 py-1 rounded text-white"
-                            style={{ background: "hsl(0 60% 50%)" }}
-                          >
-                            Confirm
-                          </button>
-                          <button
-                            onClick={() => setDeleteConfirm(null)}
-                            className="text-xs font-medium px-2 py-1 rounded border border-border text-muted-foreground hover:text-foreground"
-                          >
-                            Cancel
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          onClick={() => setDeleteConfirm(member.id)}
-                          title="Remove staff member"
-                          className="p-1.5 rounded text-muted-foreground hover:text-red-500 hover:bg-red-50 transition-colors"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      )
-                    )}
-                  </div>
-                </div>
-              ))}
+      {/* ── Section 2: Booking & Client Management ── */}
+      <section className="space-y-4">
+        <div className="flex items-center gap-2">
+          <BookOpen className="w-4 h-4 text-muted-foreground" />
+          <h2 className="text-base font-semibold text-foreground">Booking & Client Management</h2>
+        </div>
+
+        {/* New Booking */}
+        <Card className="border border-card-border">
+          <CardContent className="py-4">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p className="text-sm font-medium text-foreground">Create a new booking</p>
+                <p className="text-xs text-muted-foreground">Add a new client appointment for Pretoria or Cape Town</p>
+              </div>
+              <Link href="/bookings/new">
+                <Button style={{ background: "hsl(343 82% 23%)", color: "white" }} className="shrink-0 gap-2">
+                  <CalendarPlus className="w-4 h-4" /> New Booking
+                </Button>
+              </Link>
             </div>
-          )}
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
 
-      <DangerZone />
+        <DangerZone />
+      </section>
 
       {resetTarget && (
         <ResetPasswordModal staff={resetTarget} onClose={() => setResetTarget(null)} />
