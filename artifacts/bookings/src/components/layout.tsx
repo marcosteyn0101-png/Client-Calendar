@@ -63,18 +63,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
         style={{ background: "hsl(var(--sidebar))", borderRight: "1px solid hsl(var(--sidebar-border))" }}
       >
         {/* Logo */}
-        <div className="flex items-center gap-3 px-5 h-16 shrink-0" style={{ borderBottom: "1px solid hsl(var(--sidebar-border))" }}>
-          <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ background: "hsl(var(--sidebar-primary))" }}>
-            <span className="text-white font-bold text-xs tracking-tight">TWC</span>
-          </div>
-          <div className="overflow-hidden">
-            <p className="font-bold text-sm leading-tight truncate" style={{ color: "hsl(0 0% 100%)" }}>
-              The Wedding Collective
-            </p>
-            <p className="text-xs leading-tight truncate" style={{ color: "hsl(var(--sidebar-foreground))", opacity: 0.55 }}>
-              Atelier Management
-            </p>
-          </div>
+        <div className="flex items-center justify-center px-5 py-4 shrink-0" style={{ borderBottom: "1px solid hsl(var(--sidebar-border))" }}>
+          <img
+            src={`${import.meta.env.BASE_URL}logo.png`}
+            alt="The Wedding Collective"
+            className="w-full h-auto object-contain"
+            style={{ maxHeight: 52 }}
+          />
         </div>
 
         {/* New Booking button */}

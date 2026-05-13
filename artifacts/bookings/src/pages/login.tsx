@@ -11,23 +11,25 @@ export function Login() {
       <div className="w-full max-w-sm">
         {/* Card */}
         <div className="bg-white rounded-xl shadow-2xl overflow-hidden">
-          {/* Green header band */}
-          <div className="h-2 w-full" style={{ background: "hsl(142 60% 42%)" }} />
+          {/* Brand crimson header band */}
+          <div className="h-2 w-full" style={{ background: "hsl(348 72% 35%)" }} />
 
           <div className="px-8 py-10">
-            {/* Logo mark */}
-            <div className="flex items-center justify-center mb-6">
+            {/* Logo */}
+            <div className="flex items-center justify-center mb-8">
               <div
-                className="w-14 h-14 rounded-xl flex items-center justify-center shadow-md"
-                style={{ background: "hsl(235 32% 13%)" }}
+                className="rounded-xl px-8 py-5 shadow-md w-full"
+                style={{ background: "hsl(348 72% 27%)" }}
               >
-                <span className="text-white font-bold text-base tracking-tight">TWC</span>
+                <img
+                  src={`${import.meta.env.BASE_URL}logo.png`}
+                  alt="The Wedding Collective"
+                  className="w-full h-auto object-contain"
+                  style={{ maxHeight: 80 }}
+                />
               </div>
             </div>
 
-            <h1 className="text-center text-2xl font-bold text-gray-900 mb-1">
-              The Wedding Collective
-            </h1>
             <p className="text-center text-sm text-gray-500 mb-8">
               Atelier management &amp; scheduling
             </p>
@@ -35,7 +37,7 @@ export function Login() {
             <button
               onClick={() => login()}
               className="w-full rounded-lg py-3 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90 active:opacity-80"
-              style={{ background: "hsl(142 60% 42%)" }}
+              style={{ background: "hsl(348 72% 35%)" }}
             >
               Sign in to continue
             </button>
