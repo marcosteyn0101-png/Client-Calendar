@@ -25,8 +25,9 @@ function StatusBadge({ status }: { status: string }) {
   );
 }
 
-function formatDate(date: string) {
-  return new Date(date + "T00:00:00").toLocaleDateString("en-ZA", { weekday: "short", day: "numeric", month: "short" });
+function formatDate(date: string | Date) {
+  const s = String(date).substring(0, 10);
+  return new Date(s + "T00:00:00").toLocaleDateString("en-ZA", { weekday: "short", day: "numeric", month: "short" });
 }
 
 export function Dashboard() {
@@ -45,8 +46,8 @@ export function Dashboard() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="font-serif text-3xl font-bold tracking-tight text-foreground">Dashboard</h1>
-        <p className="text-muted-foreground mt-1">Overview of your boutique bookings</p>
+        <h1 className="text-2xl font-bold text-foreground">Dashboard</h1>
+        <p className="text-sm text-muted-foreground mt-0.5">Overview of your boutique bookings</p>
       </div>
 
       {/* Stats */}

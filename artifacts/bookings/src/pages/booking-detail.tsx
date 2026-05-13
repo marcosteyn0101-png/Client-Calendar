@@ -60,7 +60,7 @@ export function BookingDetail() {
           </Button>
           <div>
             {isLoading ? <Skeleton className="h-8 w-48" /> : (
-              <h1 className="font-serif text-2xl font-bold text-foreground">{booking?.customerName}</h1>
+              <h1 className="text-2xl font-bold text-foreground">{booking?.customerName}</h1>
             )}
             {isLoading ? <Skeleton className="h-4 w-32 mt-1" /> : (
               <p className="text-muted-foreground text-sm mt-0.5">
@@ -88,11 +88,11 @@ export function BookingDetail() {
       ) : (
         <div className="space-y-4">
           <Section title="Appointment">
-            <Detail label="Booking Date" value={new Date(booking.bookingDate + "T00:00:00").toLocaleDateString("en-ZA", { weekday: "long", day: "numeric", month: "long", year: "numeric" })} />
+            <Detail label="Booking Date" value={new Date(String(booking.bookingDate).substring(0, 10) + "T00:00:00").toLocaleDateString("en-ZA", { weekday: "long", day: "numeric", month: "long", year: "numeric" })} />
             <Detail label="Time" value={booking.bookingTime.substring(0, 5)} />
             <Detail label="Duration" value={`${booking.duration} minutes`} />
             <Detail label="Location" value={locationName ?? `Location ${booking.locationId}`} />
-            <Detail label="Wedding Date" value={booking.weddingDate ? new Date(booking.weddingDate + "T00:00:00").toLocaleDateString("en-ZA", { day: "numeric", month: "long", year: "numeric" }) : null} />
+            <Detail label="Wedding Date" value={booking.weddingDate ? new Date(String(booking.weddingDate).substring(0, 10) + "T00:00:00").toLocaleDateString("en-ZA", { day: "numeric", month: "long", year: "numeric" }) : null} />
             <Detail label="Status">
               <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium
                 ${booking.status === "confirmed" ? "bg-emerald-100 text-emerald-800" : booking.status === "cancelled" ? "bg-red-100 text-red-800" : "bg-amber-100 text-amber-800"}`}>

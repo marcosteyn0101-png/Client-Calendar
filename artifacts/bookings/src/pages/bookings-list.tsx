@@ -288,14 +288,14 @@ export function BookingsList() {
                       <td className="px-4 py-3 hidden sm:table-cell text-muted-foreground">
                         <Link href={`/bookings/${b.id}`}>
                           <div>
-                            <p>{new Date(b.bookingDate + "T00:00:00").toLocaleDateString("en-ZA", { day: "numeric", month: "short", year: "numeric" })}</p>
+                            <p>{new Date(String(b.bookingDate).substring(0, 10) + "T00:00:00").toLocaleDateString("en-ZA", { day: "numeric", month: "short", year: "numeric" })}</p>
                             <p className="text-xs">{b.bookingTime.substring(0, 5)}</p>
                           </div>
                         </Link>
                       </td>
                       <td className="px-4 py-3 hidden md:table-cell text-muted-foreground">
                         <Link href={`/bookings/${b.id}`}>
-                          {b.weddingDate ? new Date(b.weddingDate + "T00:00:00").toLocaleDateString("en-ZA", { day: "numeric", month: "short", year: "numeric" }) : <span className="italic text-muted-foreground/50">—</span>}
+                          {b.weddingDate ? new Date(String(b.weddingDate).substring(0, 10) + "T00:00:00").toLocaleDateString("en-ZA", { day: "numeric", month: "short", year: "numeric" }) : <span className="italic text-muted-foreground/50">—</span>}
                         </Link>
                       </td>
                       <td className="px-4 py-3 hidden lg:table-cell text-muted-foreground">
