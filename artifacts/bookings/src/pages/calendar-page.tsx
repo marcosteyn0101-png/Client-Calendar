@@ -117,7 +117,7 @@ export function CalendarPage() {
         {/* Calendar grid */}
         <div className="flex-1 min-w-0 bg-card border border-border rounded-xl overflow-hidden shadow-sm">
           {/* Day headers */}
-          <div className="grid grid-cols-7 border-b border-border" style={{ background: "hsl(220 15% 97%)" }}>
+          <div className="grid grid-cols-7 border-b border-border" style={{ background: "hsl(30 50% 98%)" }}>
             {DAYS.map((d) => (
               <div key={d} className="text-center text-xs font-semibold text-muted-foreground py-2.5 uppercase tracking-wide">
                 {d}
@@ -202,7 +202,7 @@ export function CalendarPage() {
         {/* Day detail panel */}
         <div className="w-72 shrink-0 hidden lg:block">
           <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
-            <div className="px-4 py-3 border-b border-border" style={{ background: "hsl(220 15% 97%)" }}>
+            <div className="px-4 py-3 border-b border-border" style={{ background: "hsl(30 50% 98%)" }}>
               <p className="text-sm font-semibold text-foreground">
                 {selectedDay
                   ? `${MONTHS[month]} ${selectedDay}, ${year}`

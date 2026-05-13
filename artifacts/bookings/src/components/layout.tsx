@@ -209,7 +209,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           }}
         >
           {/* Overlay to keep content readable */}
-          <div className="absolute inset-0 pointer-events-none" style={{ background: "rgba(255,255,255,0.93)" }} />
+          <div className="absolute inset-0 pointer-events-none" style={{ background: "rgba(252,249,246,0.93)" }} />
           <div className="relative z-10 max-w-7xl mx-auto p-4 md:p-6">
             {children}
           </div>
