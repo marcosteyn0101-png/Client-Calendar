@@ -34,7 +34,8 @@ export function Login() {
           <img
             src={`${import.meta.env.BASE_URL}logo.png`}
             alt="The Wedding Collective"
-            className="w-full max-w-xs h-auto object-contain mb-8"
+            className="w-full max-w-sm h-auto object-contain mb-8"
+            style={{ maxWidth: "85%" }}
           />
           <p
             className="text-base leading-relaxed max-w-xs"
