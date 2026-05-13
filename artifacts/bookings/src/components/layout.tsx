@@ -36,7 +36,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen flex font-sans" style={{ background: "hsl(var(--background))" }}>
       {/* Mobile header */}
       <div className="md:hidden fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 h-14 border-b border-border bg-card shadow-sm">
-        <span className="font-heading text-lg text-foreground tracking-tight">The Wedding Collective</span>
+        <img
+          src={`${import.meta.env.BASE_URL}logo.png`}
+          alt="The Wedding Collective"
+          className="h-8 w-auto object-contain"
+        />
         <button
           onClick={() => setSidebarOpen(!sidebarOpen)}
           className="p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
