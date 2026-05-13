@@ -35,16 +35,17 @@ export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen flex font-sans" style={{ background: "hsl(var(--background))" }}>
       {/* Mobile header */}
-      <div className="md:hidden fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 h-14 border-b border-border bg-card shadow-sm">
+      <div className="md:hidden fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 h-14 border-b shadow-sm" style={{ background: "hsl(var(--sidebar))", borderColor: "hsl(var(--sidebar-border))" }}>
         <img
           src={`${import.meta.env.BASE_URL}logo-mobile.png`}
           alt="The Wedding Collective"
           className="h-8 w-auto object-contain"
-          style={{ filter: "brightness(0) sepia(1) saturate(15) hue-rotate(308deg) brightness(0.45)" }}
+          style={{ filter: "brightness(0) invert(1)" }}
         />
         <button
           onClick={() => setSidebarOpen(!sidebarOpen)}
-          className="p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+          className="p-2 rounded-md transition-colors"
+          style={{ color: "hsl(var(--sidebar-foreground))" }}
         >
           {sidebarOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
