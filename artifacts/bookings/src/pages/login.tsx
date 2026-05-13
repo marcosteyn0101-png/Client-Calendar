@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { useAuth } from "@workspace/replit-auth-web";
 
 export function Login() {
@@ -7,6 +8,7 @@ export function Login() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -140,23 +142,35 @@ export function Login() {
               >
                 Password
               </label>
-              <input
-                id="password"
-                type="password"
-                autoComplete="current-password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-lg px-4 py-3 text-sm border outline-none transition-colors"
-                style={{
-                  borderColor: error ? "hsl(0 60% 50%)" : "hsl(30 18% 85%)",
-                  background: "white",
-                  color: "hsl(0 8% 10%)",
-                }}
-                onFocus={(e) => (e.currentTarget.style.borderColor = "hsl(343 82% 23%)")}
-                onBlur={(e) => (e.currentTarget.style.borderColor = error ? "hsl(0 60% 50%)" : "hsl(30 18% 85%)")}
-                placeholder="••••••••"
-              />
+              <div className="relative">
+                <input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full rounded-lg px-4 py-3 pr-11 text-sm border outline-none transition-colors"
+                  style={{
+                    borderColor: error ? "hsl(0 60% 50%)" : "hsl(30 18% 85%)",
+                    background: "white",
+                    color: "hsl(0 8% 10%)",
+                  }}
+                  onFocus={(e) => (e.currentTarget.style.borderColor = "hsl(343 82% 23%)")}
+                  onBlur={(e) => (e.currentTarget.style.borderColor = error ? "hsl(0 60% 50%)" : "hsl(30 18% 85%)")}
+                  placeholder="••••••••"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded transition-colors"
+                  style={{ color: "hsl(0 6% 55%)" }}
+                  tabIndex={-1}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
             </div>
 
             {error && (
