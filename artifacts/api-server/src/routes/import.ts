@@ -116,7 +116,7 @@ router.post(
         continue;
       }
       try {
-        const [inserted] = await db.insert(bookingsTable).values(data).returning({ id: bookingsTable.id });
+        const [inserted] = await db.insert(bookingsTable).values(data as any).returning({ id: bookingsTable.id });
         importedIds.push(inserted.id);
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);

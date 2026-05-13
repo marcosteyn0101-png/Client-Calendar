@@ -2,7 +2,7 @@ import { useRoute, useLocation } from "wouter";
 import { useGetBooking, useDeleteBooking, useListLocations } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowLeft, Pencil, Trash2 } from "lucide-react";
+import { ArrowLeft, Pencil, Trash2, Bell, CheckCircle2, AlertCircle } from "lucide-react";
 import { useState } from "react";
 import { BookingForm } from "./booking-form";
 
@@ -28,11 +28,15 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
+type ReminderState = "idle" | "sending" | "sent" | "error";
+
 export function BookingDetail() {
   const [, params] = useRoute("/bookings/:id");
   const [, navigate] = useLocation();
   const id = parseInt(params?.id ?? "", 10);
   const [editing, setEditing] = useState(false);
+  const [reminderState, setReminderState] = useState<ReminderState>("idle");
+  const [reminderMsg, setReminderMsg] = useState("");
 
   const { data: booking, isLoading } = useGetBooking(id, { query: { enabled: !!id, queryKey: ["/bookings", id] } });
   const { data: locations } = useListLocations();
@@ -47,13 +51,39 @@ export function BookingDetail() {
     });
   };
 
+  const handleSendReminder = async () => {
+    setReminderState("sending");
+    setReminderMsg("");
+    try {
+      const base = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
+      const res = await fetch(`${base}/api/notifications/send-reminder`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ bookingId: id }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setReminderState("error");
+        setReminderMsg(data.error ?? "Failed to send reminder");
+      } else {
+        setReminderState("sent");
+        setReminderMsg(`Reminder sent to ${data.to}`);
+        setTimeout(() => setReminderState("idle"), 5000);
+      }
+    } catch (err) {
+      setReminderState("error");
+      setReminderMsg(String(err));
+    }
+  };
+
   if (editing && booking) {
     return <BookingForm existingBooking={booking} onCancel={() => setEditing(false)} onSaved={() => setEditing(false)} />;
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex items-start justify-between gap-4 flex-wrap">
         <div className="flex items-center gap-3">
           <Button variant="ghost" size="icon" onClick={() => navigate("/bookings")} className="flex-shrink-0">
             <ArrowLeft className="w-4 h-4" />
@@ -69,7 +99,36 @@ export function BookingDetail() {
             )}
           </div>
         </div>
-        <div className="flex gap-2 flex-shrink-0">
+
+        <div className="flex gap-2 flex-shrink-0 flex-wrap">
+          {/* Send Reminder */}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleSendReminder}
+            disabled={isLoading || reminderState === "sending" || !booking}
+            className="gap-1.5"
+          >
+            {reminderState === "sending" ? (
+              <span className="flex items-center gap-1.5">
+                <span className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                Sending…
+              </span>
+            ) : reminderState === "sent" ? (
+              <span className="flex items-center gap-1.5 text-emerald-700">
+                <CheckCircle2 className="w-3.5 h-3.5" /> Sent!
+              </span>
+            ) : reminderState === "error" ? (
+              <span className="flex items-center gap-1.5 text-destructive">
+                <AlertCircle className="w-3.5 h-3.5" /> Retry
+              </span>
+            ) : (
+              <span className="flex items-center gap-1.5">
+                <Bell className="w-3.5 h-3.5" /> Send Reminder
+              </span>
+            )}
+          </Button>
+
           <Button variant="outline" size="sm" onClick={() => setEditing(true)} disabled={isLoading}>
             <Pencil className="w-3.5 h-3.5 mr-1.5" /> Edit
           </Button>
@@ -78,6 +137,23 @@ export function BookingDetail() {
           </Button>
         </div>
       </div>
+
+      {/* Reminder feedback banner */}
+      {(reminderState === "sent" || reminderState === "error") && reminderMsg && (
+        <div
+          className={`flex items-center gap-2 rounded-lg px-4 py-3 text-sm ${
+            reminderState === "sent"
+              ? "bg-emerald-50 border border-emerald-200 text-emerald-800"
+              : "bg-red-50 border border-red-200 text-red-800"
+          }`}
+        >
+          {reminderState === "sent"
+            ? <CheckCircle2 className="w-4 h-4 shrink-0" />
+            : <AlertCircle className="w-4 h-4 shrink-0" />
+          }
+          {reminderMsg}
+        </div>
+      )}
 
       {isLoading ? (
         <div className="space-y-4">

@@ -5,6 +5,7 @@ import bookingsRouter from "./bookings";
 import importRouter from "./import";
 import locationsRouter from "./locations";
 import statsRouter from "./stats";
+import notificationsRouter from "./notifications";
 
 const router: IRouter = Router();
 
@@ -14,5 +15,6 @@ router.use(importRouter);
 router.use(bookingsRouter);
 router.use(locationsRouter);
 router.use(statsRouter);
+router.use(notificationsRouter);
 
 export default router;
