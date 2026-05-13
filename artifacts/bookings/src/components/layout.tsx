@@ -198,8 +198,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </Link>
         </header>
 
-        <main className="flex-1 overflow-y-auto pt-14 md:pt-0">
-          <div className="max-w-7xl mx-auto p-4 md:p-6">
+        <main
+          className="flex-1 overflow-y-auto pt-14 md:pt-0 relative"
+          style={{
+            backgroundImage: `url(${import.meta.env.BASE_URL}twc-pattern.png)`,
+            backgroundSize: "400px",
+            backgroundRepeat: "repeat",
+            backgroundAttachment: "local",
+          }}
+        >
+          {/* Overlay to keep content readable */}
+          <div className="absolute inset-0 pointer-events-none" style={{ background: "rgba(255,255,255,0.88)" }} />
+          <div className="relative z-10 max-w-7xl mx-auto p-4 md:p-6">
             {children}
           </div>
         </main>
