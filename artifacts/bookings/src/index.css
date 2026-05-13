@@ -3,17 +3,15 @@
 @plugin "@tailwindcss/typography";
 
 /* ── TWC brand fonts ─────────────────────────────────────────────────────── */
-/* Drop your licensed font files into src/assets/fonts/ using these names:   */
-/*   OwnersWildeX-Black.woff2 / .woff / .ttf                                 */
-/*   FilsonProMono-Bold.woff2  / .woff / .ttf                                 */
-/*   BickhamScriptPro.woff2    / .woff / .ttf                                 */
-/*   NeueHaasGroteskDisplay-Light.woff2 / .woff / .ttf                        */
+/* Font files live in src/assets/fonts/                                       */
+/*   OwnersWildeX-Black.otf        — headings (h1, h2)                        */
+/*   FilsonProMono-Bold.otf        — subheadings (h3–h6, card titles)         */
+/*   BickhamScriptPro.ttf          — accent / decorative text                 */
+/*   NeueHaasGroteskDisplay-Light.ttf — body / paragraph text                 */
 
 @font-face {
   font-family: "Owners Wilde X";
-  src: url("./assets/fonts/OwnersWildeX-Black.woff2") format("woff2"),
-       url("./assets/fonts/OwnersWildeX-Black.woff") format("woff"),
-       url("./assets/fonts/OwnersWildeX-Black.ttf") format("truetype");
+  src: url("./assets/fonts/OwnersWildeX-Black.otf") format("opentype");
   font-weight: 900;
   font-style: normal;
   font-display: swap;
@@ -21,19 +19,15 @@
 
 @font-face {
   font-family: "Filson Pro Mono";
-  src: url("./assets/fonts/FilsonProMono-Bold.woff2") format("woff2"),
-       url("./assets/fonts/FilsonProMono-Bold.woff") format("woff"),
-       url("./assets/fonts/FilsonProMono-Bold.ttf") format("truetype");
-  font-weight: 700;
+  src: url("./assets/fonts/FilsonProMono-Bold.otf") format("opentype");
+  font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
   font-family: "Bickham Script Pro";
-  src: url("./assets/fonts/BickhamScriptPro.woff2") format("woff2"),
-       url("./assets/fonts/BickhamScriptPro.woff") format("woff"),
-       url("./assets/fonts/BickhamScriptPro.ttf") format("truetype");
+  src: url("./assets/fonts/BickhamScriptPro.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -41,9 +35,7 @@
 
 @font-face {
   font-family: "Neue Haas Grotesk Display";
-  src: url("./assets/fonts/NeueHaasGroteskDisplay-Light.woff2") format("woff2"),
-       url("./assets/fonts/NeueHaasGroteskDisplay-Light.woff") format("woff"),
-       url("./assets/fonts/NeueHaasGroteskDisplay-Light.ttf") format("truetype");
+  src: url("./assets/fonts/NeueHaasGroteskDisplay-Light.ttf") format("truetype");
   font-weight: 300;
   font-style: normal;
   font-display: swap;
