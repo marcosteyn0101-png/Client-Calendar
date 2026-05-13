@@ -6,25 +6,25 @@ import { useAuth } from "@workspace/replit-auth-web";
 import NotFound from "@/pages/not-found";
 import { Layout } from "@/components/layout";
 import { Login } from "@/pages/login";
+import { Dashboard } from "@/pages/dashboard";
+import { CalendarPage } from "@/pages/calendar-page";
+import { BookingsList } from "@/pages/bookings-list";
+import { BookingDetail } from "@/pages/booking-detail";
+import { BookingForm } from "@/pages/booking-form";
 
-// Mock pages for now
-const Dashboard = () => <div>Dashboard</div>;
-const Calendar = () => <div>Calendar</div>;
-const Bookings = () => <div>Bookings</div>;
-const BookingDetail = () => <div>Booking Detail</div>;
-const BookingForm = () => <div>Booking Form</div>;
-
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { staleTime: 30_000 } },
+});
 
 function Router() {
   return (
     <Layout>
       <Switch>
         <Route path="/" component={Dashboard} />
-        <Route path="/calendar" component={Calendar} />
-        <Route path="/bookings" component={Bookings} />
-        <Route path="/bookings/new" component={BookingForm} />
+        <Route path="/calendar" component={CalendarPage} />
+        <Route path="/bookings/new">{() => <BookingForm />}</Route>
         <Route path="/bookings/:id" component={BookingDetail} />
+        <Route path="/bookings" component={BookingsList} />
         <Route component={NotFound} />
       </Switch>
     </Layout>
@@ -37,7 +37,7 @@ function AuthApp() {
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full"></div>
+        <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />
       </div>
     );
   }
