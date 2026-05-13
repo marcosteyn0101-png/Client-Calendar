@@ -36,7 +36,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen flex font-sans" style={{ background: "hsl(var(--background))" }}>
       {/* Mobile header */}
       <div className="md:hidden fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 h-14 border-b border-border bg-card shadow-sm">
-        <span className="font-bold text-lg text-foreground tracking-tight">Bridal Bookings</span>
+        <span className="font-bold text-lg text-foreground tracking-tight">The Wedding Collective</span>
         <button
           onClick={() => setSidebarOpen(!sidebarOpen)}
           className="p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
@@ -65,11 +65,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
         {/* Logo */}
         <div className="flex items-center gap-3 px-5 h-16 shrink-0" style={{ borderBottom: "1px solid hsl(var(--sidebar-border))" }}>
           <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ background: "hsl(var(--sidebar-primary))" }}>
-            <span className="text-white font-bold text-sm">BB</span>
+            <span className="text-white font-bold text-xs tracking-tight">TWC</span>
           </div>
           <div className="overflow-hidden">
             <p className="font-bold text-sm leading-tight truncate" style={{ color: "hsl(0 0% 100%)" }}>
-              Bridal Bookings
+              The Wedding Collective
             </p>
             <p className="text-xs leading-tight truncate" style={{ color: "hsl(var(--sidebar-foreground))", opacity: 0.55 }}>
               Atelier Management

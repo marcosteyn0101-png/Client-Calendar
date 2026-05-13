@@ -21,12 +21,12 @@ export function Login() {
                 className="w-14 h-14 rounded-xl flex items-center justify-center shadow-md"
                 style={{ background: "hsl(235 32% 13%)" }}
               >
-                <span className="text-white font-bold text-xl">BB</span>
+                <span className="text-white font-bold text-base tracking-tight">TWC</span>
               </div>
             </div>
 
             <h1 className="text-center text-2xl font-bold text-gray-900 mb-1">
-              Bridal Bookings
+              The Wedding Collective
             </h1>
             <p className="text-center text-sm text-gray-500 mb-8">
               Atelier management &amp; scheduling
