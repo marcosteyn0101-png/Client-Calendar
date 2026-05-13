@@ -38,7 +38,7 @@ export function Login() {
             style={{ maxWidth: "85%" }}
           />
           <p
-            className="font-accent text-2xl leading-relaxed max-w-xs"
+            className="font-accent text-4xl leading-relaxed max-w-xs"
             style={{ color: "rgba(255,255,255,0.85)" }}
           >
             Atelier management &amp; scheduling for our Pretoria and Cape
