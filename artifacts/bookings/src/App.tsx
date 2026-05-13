@@ -18,7 +18,8 @@ const queryClient = new QueryClient({
 });
 
 function AdminRoute({ component: Component }: { component: React.ComponentType }) {
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
+  if (isLoading) return null;
   if (user?.role !== "admin") return <Redirect to="/staff" />;
   return <Component />;
 }
