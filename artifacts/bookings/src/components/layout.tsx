@@ -37,9 +37,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
       {/* Mobile header */}
       <div className="md:hidden fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 h-14 border-b shadow-sm" style={{ background: "hsl(var(--sidebar))", borderColor: "hsl(var(--sidebar-border))" }}>
         <img
-          src={`${import.meta.env.BASE_URL}logo.png`}
+          src={`${import.meta.env.BASE_URL}logo-mobile.png`}
           alt="The Wedding Collective"
           className="h-8 w-auto object-contain"
+          style={{ filter: "brightness(0) sepia(1) saturate(15) hue-rotate(308deg) brightness(0.45)" }}
         />
         <button
           onClick={() => setSidebarOpen(!sidebarOpen)}
