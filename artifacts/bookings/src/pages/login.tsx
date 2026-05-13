@@ -15,8 +15,10 @@ export function Login() {
     const result = await loginWithCredentials(email, password);
     if (!result.success) {
       setError(result.error ?? "Login failed");
+      setLoading(false);
+    } else {
+      window.location.reload();
     }
-    setLoading(false);
   }
 
   return (
