@@ -90,7 +90,7 @@ export function BookingDetail() {
           </Button>
           <div>
             {isLoading ? <Skeleton className="h-8 w-48" /> : (
-              <h1 className="text-2xl font-bold text-foreground">{booking?.customerName}</h1>
+              <h1 className="font-heading text-2xl text-foreground">{booking?.customerName}</h1>
             )}
             {isLoading ? <Skeleton className="h-4 w-32 mt-1" /> : (
               <p className="text-muted-foreground text-sm mt-0.5">

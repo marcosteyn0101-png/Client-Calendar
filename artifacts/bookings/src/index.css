@@ -2,6 +2,53 @@
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
 
+/* ── TWC brand fonts ─────────────────────────────────────────────────────── */
+/* Drop your licensed font files into src/assets/fonts/ using these names:   */
+/*   OwnersWildeX-Black.woff2 / .woff / .ttf                                 */
+/*   FilsonProMono-Bold.woff2  / .woff / .ttf                                 */
+/*   BickhamScriptPro.woff2    / .woff / .ttf                                 */
+/*   NeueHaasGroteskDisplay-Light.woff2 / .woff / .ttf                        */
+
+@font-face {
+  font-family: "Owners Wilde X";
+  src: url("./assets/fonts/OwnersWildeX-Black.woff2") format("woff2"),
+       url("./assets/fonts/OwnersWildeX-Black.woff") format("woff"),
+       url("./assets/fonts/OwnersWildeX-Black.ttf") format("truetype");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Filson Pro Mono";
+  src: url("./assets/fonts/FilsonProMono-Bold.woff2") format("woff2"),
+       url("./assets/fonts/FilsonProMono-Bold.woff") format("woff"),
+       url("./assets/fonts/FilsonProMono-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Bickham Script Pro";
+  src: url("./assets/fonts/BickhamScriptPro.woff2") format("woff2"),
+       url("./assets/fonts/BickhamScriptPro.woff") format("woff"),
+       url("./assets/fonts/BickhamScriptPro.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Neue Haas Grotesk Display";
+  src: url("./assets/fonts/NeueHaasGroteskDisplay-Light.woff2") format("woff2"),
+       url("./assets/fonts/NeueHaasGroteskDisplay-Light.woff") format("woff"),
+       url("./assets/fonts/NeueHaasGroteskDisplay-Light.ttf") format("truetype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -59,6 +106,9 @@
   --font-sans: var(--app-font-sans);
   --font-serif: var(--app-font-serif);
   --font-mono: var(--app-font-mono);
+  --font-heading: var(--app-font-heading);
+  --font-subheading: var(--app-font-subheading);
+  --font-accent: var(--app-font-accent);
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -125,9 +175,12 @@
   --chart-4: 280 55% 55%;   /* purple */
   --chart-5: 175 60% 45%;   /* teal */
 
-  --app-font-sans: 'Inter', 'Plus Jakarta Sans', sans-serif;
-  --app-font-serif: 'Plus Jakarta Sans', sans-serif;
-  --app-font-mono: Menlo, monospace;
+  --app-font-sans: "Neue Haas Grotesk Display", "Helvetica Neue", Arial, sans-serif;
+  --app-font-serif: "Owners Wilde X", Georgia, serif;
+  --app-font-mono: "Filson Pro Mono", "Courier New", monospace;
+  --app-font-heading: "Owners Wilde X", Georgia, serif;
+  --app-font-subheading: "Filson Pro Mono", "Courier New", monospace;
+  --app-font-accent: "Bickham Script Pro", cursive;
   --radius: .375rem;
 
   --shadow-2xs: 0 1px 2px 0 rgba(0,0,0,.05);
@@ -216,6 +269,15 @@
   }
   body {
     @apply font-sans antialiased bg-background text-foreground;
+    font-weight: 300;
+  }
+  h1, h2 {
+    font-family: var(--font-heading);
+    font-weight: 900;
+  }
+  h3, h4, h5, h6 {
+    font-family: var(--font-subheading);
+    font-weight: 700;
   }
 }
 

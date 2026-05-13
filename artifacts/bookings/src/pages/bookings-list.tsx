@@ -84,7 +84,7 @@ function ImportModal({ open, onClose }: { open: boolean; onClose: () => void }) 
     <Dialog open={open} onOpenChange={(v) => { if (!v) { onClose(); reset(); } }}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle className="font-serif text-xl">Import Bookings</DialogTitle>
+          <DialogTitle className="font-subheading text-xl">Import Bookings</DialogTitle>
           <DialogDescription>
             Upload an Excel (.xlsx) or CSV file. Columns should match: <code className="text-xs bg-muted px-1 rounded">customer_name</code>, <code className="text-xs bg-muted px-1 rounded">booking_date</code>, <code className="text-xs bg-muted px-1 rounded">location_id</code>, and other booking fields.
           </DialogDescription>
@@ -195,7 +195,7 @@ export function BookingsList() {
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="font-serif text-3xl font-bold tracking-tight text-foreground">Bookings</h1>
+          <h1 className="font-heading text-3xl text-foreground">Bookings</h1>
           <p className="text-muted-foreground mt-1">{isLoading ? "Loading..." : `${filtered.length} appointment${filtered.length !== 1 ? "s" : ""}`}</p>
         </div>
         <div className="flex gap-2">

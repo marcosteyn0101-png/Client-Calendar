@@ -107,7 +107,7 @@ export function Dashboard() {
       {/* Header */}
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Dashboard</h1>
+          <h1 className="font-heading text-2xl text-foreground">Dashboard</h1>
           <p className="text-sm text-muted-foreground mt-0.5">{formatYearMonth(yearMonth)}</p>
         </div>
         <MonthPicker value={yearMonth} onChange={setYearMonth} />

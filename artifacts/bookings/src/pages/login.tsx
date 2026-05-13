@@ -38,8 +38,8 @@ export function Login() {
             style={{ maxWidth: "85%" }}
           />
           <p
-            className="text-base leading-relaxed max-w-xs"
-            style={{ color: "rgba(255,255,255,0.7)" }}
+            className="font-accent text-lg leading-relaxed max-w-xs"
+            style={{ color: "rgba(255,255,255,0.75)" }}
           >
             Atelier management &amp; scheduling for our Pretoria and Cape
             Town boutiques
@@ -81,7 +81,7 @@ export function Login() {
           </div>
 
           <h2
-            className="text-2xl font-bold mb-1"
+            className="font-heading text-2xl mb-1"
             style={{ color: "hsl(0 8% 10%)" }}
           >
             Welcome back

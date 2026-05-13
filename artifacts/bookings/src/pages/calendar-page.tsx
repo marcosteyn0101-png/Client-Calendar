@@ -82,7 +82,7 @@ export function CalendarPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Calendar</h1>
+          <h1 className="font-heading text-2xl text-foreground">Calendar</h1>
           <p className="text-sm text-muted-foreground mt-0.5">All appointments by date</p>
         </div>
         <div className="flex items-center gap-2">
