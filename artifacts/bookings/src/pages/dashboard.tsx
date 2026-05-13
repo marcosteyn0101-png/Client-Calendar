@@ -14,6 +14,8 @@ import { useState } from "react";
 const MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 const MONTH_ABBR  = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
+function currentYear() { return new Date().getFullYear(); }
+
 function currentYearMonth() {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
@@ -62,6 +64,34 @@ function MonthPicker({ value, onChange }: { value: string; onChange: (v: string)
   );
 }
 
+function YearPicker({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+  const maxYear = currentYear();
+  return (
+    <div className="flex items-center gap-2">
+      <button
+        onClick={() => onChange(value - 1)}
+        className="w-8 h-8 flex items-center justify-center rounded-lg border border-border hover:bg-muted transition-colors"
+        aria-label="Previous year"
+      >
+        <ChevronLeft className="w-4 h-4" />
+      </button>
+      <div className="min-w-[72px] text-center bg-background border border-border rounded-lg px-3 py-1.5 text-sm font-medium text-foreground select-none">
+        {value}
+      </div>
+      <button
+        onClick={() => { if (value < maxYear) onChange(value + 1); }}
+        disabled={value >= maxYear}
+        className="w-8 h-8 flex items-center justify-center rounded-lg border border-border hover:bg-muted transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+        aria-label="Next year"
+      >
+        <ChevronRight className="w-4 h-4" />
+      </button>
+    </div>
+  );
+}
+
+type PeriodMode = "monthly" | "yearly";
+
 function StatusBadge({ status }: { status: string }) {
   const map: Record<string, string> = {
     confirmed: "bg-emerald-100 text-emerald-800",
@@ -81,11 +111,16 @@ function formatDate(date: string | Date) {
 }
 
 export function Dashboard() {
+  const [mode, setMode] = useState<PeriodMode>("monthly");
   const [yearMonth, setYearMonth] = useState(currentYearMonth);
+  const [selectedYear, setSelectedYear] = useState(currentYear);
 
-  const { data: summary, isLoading: summaryLoading } = useGetStatsSummary({ yearMonth });
-  const { data: byLocation, isLoading: locLoading } = useGetStatsByLocation({ yearMonth });
-  const { data: conversionData, isLoading: convLoading } = useGetStatsConversion({ yearMonth });
+  const apiPeriod = mode === "yearly" ? String(selectedYear) : yearMonth;
+  const periodLabel = mode === "yearly" ? String(selectedYear) : formatYearMonth(yearMonth);
+
+  const { data: summary, isLoading: summaryLoading } = useGetStatsSummary({ yearMonth: apiPeriod });
+  const { data: byLocation, isLoading: locLoading } = useGetStatsByLocation({ yearMonth: apiPeriod });
+  const { data: conversionData, isLoading: convLoading } = useGetStatsConversion({ yearMonth: apiPeriod });
   const { data: upcoming, isLoading: upLoading } = useGetUpcomingBookings();
 
   const conv = conversionData?.[0];
@@ -108,9 +143,31 @@ export function Dashboard() {
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <h1 className="font-heading text-2xl text-foreground">Dashboard</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">{formatYearMonth(yearMonth)}</p>
+          <p className="text-sm text-muted-foreground mt-0.5">{periodLabel}</p>
         </div>
-        <MonthPicker value={yearMonth} onChange={setYearMonth} />
+        <div className="flex flex-col items-end gap-2">
+          {/* Mode toggle */}
+          <div className="flex rounded-lg border border-border overflow-hidden text-xs font-medium">
+            <button
+              onClick={() => setMode("monthly")}
+              className={`px-3 py-1.5 transition-colors ${mode === "monthly" ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground hover:bg-muted"}`}
+            >
+              Monthly
+            </button>
+            <button
+              onClick={() => setMode("yearly")}
+              className={`px-3 py-1.5 transition-colors ${mode === "yearly" ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground hover:bg-muted"}`}
+            >
+              Yearly
+            </button>
+          </div>
+          {/* Picker */}
+          {mode === "monthly" ? (
+            <MonthPicker value={yearMonth} onChange={setYearMonth} />
+          ) : (
+            <YearPicker value={selectedYear} onChange={setSelectedYear} />
+          )}
+        </div>
       </div>
 
       {/* Summary stats */}
@@ -148,7 +205,7 @@ export function Dashboard() {
           {locLoading ? (
             <Skeleton className="h-40 w-full" />
           ) : !byLocation?.length ? (
-            <p className="text-muted-foreground text-sm py-8 text-center">No bookings in {MONTH_ABBR[parseInt(yearMonth.split("-")[1], 10) - 1]}</p>
+            <p className="text-muted-foreground text-sm py-8 text-center">No bookings in {periodLabel}</p>
           ) : (
             <ResponsiveContainer width="100%" height={160}>
               <BarChart data={byLocation} margin={{ top: 4, right: 4, bottom: 4, left: -20 }}>

@@ -13,23 +13,34 @@ import {
 const router: IRouter = Router();
 
 /**
- * Parse a YYYY-MM string from query params and return the start/end date strings
- * for a WHERE clause that covers exactly that calendar month.
- * Defaults to the current month if not provided or invalid.
+ * Parse a YYYY-MM or YYYY string from the yearMonth query param and return
+ * start/end date strings for a WHERE clause covering that period.
+ * YYYY-MM  → single calendar month
+ * YYYY     → full calendar year (Jan 1 – Dec 31)
+ * Missing / invalid → current month
  */
 function parseMonthRange(req: { query: Record<string, unknown> }): { start: string; end: string; yearMonth: string } {
   const raw = String(req.query.yearMonth ?? "");
-  const match = raw.match(/^(\d{4})-(\d{2})$/);
+  const yearOnly = raw.match(/^(\d{4})$/);
+  const monthMatch = raw.match(/^(\d{4})-(\d{2})$/);
   const now = new Date();
-  const year = match ? parseInt(match[1], 10) : now.getFullYear();
-  const month = match ? parseInt(match[2], 10) : now.getMonth() + 1;
 
+  if (yearOnly) {
+    const year = parseInt(yearOnly[1], 10);
+    return {
+      start: `${year}-01-01`,
+      end: `${year + 1}-01-01`,
+      yearMonth: raw,
+    };
+  }
+
+  const year = monthMatch ? parseInt(monthMatch[1], 10) : now.getFullYear();
+  const month = monthMatch ? parseInt(monthMatch[2], 10) : now.getMonth() + 1;
   const start = `${year}-${String(month).padStart(2, "0")}-01`;
   const nextMonth = month === 12 ? 1 : month + 1;
   const nextYear = month === 12 ? year + 1 : year;
   const end = `${nextYear}-${String(nextMonth).padStart(2, "0")}-01`;
   const yearMonth = `${year}-${String(month).padStart(2, "0")}`;
-
   return { start, end, yearMonth };
 }
 
