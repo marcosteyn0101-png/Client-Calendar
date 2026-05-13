@@ -35,7 +35,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen flex font-sans" style={{ background: "hsl(var(--background))" }}>
       {/* Mobile header */}
-      <div className="md:hidden fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 h-14 border-b shadow-sm" style={{ background: "hsl(var(--sidebar))", borderColor: "hsl(var(--sidebar-border))" }}>
+      <div className="md:hidden fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 h-14 border-b border-border bg-card shadow-sm">
         <img
           src={`${import.meta.env.BASE_URL}logo-mobile.png`}
           alt="The Wedding Collective"

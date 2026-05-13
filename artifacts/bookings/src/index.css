@@ -124,15 +124,15 @@
   --card-foreground: 0 8% 10%;
   --card-border: 30 20% 90%;
 
-  /* Blush pink sidebar — matches logo background */
-  --sidebar: 356 88% 94%;
-  --sidebar-foreground: 343 82% 23%;
-  --sidebar-border: 356 55% 87%;
-  --sidebar-primary: 343 82% 23%;
+  /* Dark near-black sidebar (#1B1717) */
+  --sidebar: 0 8% 10%;
+  --sidebar-foreground: 30 15% 75%;
+  --sidebar-border: 0 5% 17%;
+  --sidebar-primary: 343 75% 42%;  /* brand burgundy brightened for dark-bg visibility */
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 356 70% 88%;
-  --sidebar-accent-foreground: 343 82% 23%;
-  --sidebar-ring: 343 82% 23%;
+  --sidebar-accent: 0 5% 19%;
+  --sidebar-accent-foreground: 0 0% 100%;
+  --sidebar-ring: 343 75% 42%;
 
   --popover: 0 0% 100%;
   --popover-foreground: 0 8% 10%;
