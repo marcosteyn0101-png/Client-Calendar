@@ -72,7 +72,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             src={`${import.meta.env.BASE_URL}logo.png`}
             alt="The Wedding Collective"
             className="w-full h-auto object-contain"
-            style={{ maxHeight: 52 }}
+            style={{ maxHeight: 52, filter: "brightness(0) sepia(1) saturate(15) hue-rotate(308deg) brightness(0.45)" }}
           />
         </div>
 
