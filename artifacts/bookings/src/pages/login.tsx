@@ -69,14 +69,14 @@ export function Login() {
         <div className="w-full max-w-sm relative z-10">
           {/* Mobile logo */}
           <div
-            className="flex md:hidden items-center justify-center rounded-xl px-6 py-4 mb-8 shadow"
+            className="flex md:hidden items-center justify-center rounded-xl px-6 py-6 mb-8 shadow"
             style={{ background: "hsl(348 72% 27%)" }}
           >
             <img
               src={`${import.meta.env.BASE_URL}logo.png`}
               alt="The Wedding Collective"
               className="w-full h-auto object-contain"
-              style={{ maxHeight: 70 }}
+              style={{ maxHeight: 120 }}
             />
           </div>
 
