@@ -10,7 +10,7 @@ const MONTHS = [
 ];
 
 const EVENT_COLORS: Record<number, { bg: string; text: string }> = {
-  1: { bg: "#4a90d9", text: "#fff" },   // Johannesburg — blue
+  1: { bg: "#4a90d9", text: "#fff" },   // Pretoria — blue
   2: { bg: "#e8824a", text: "#fff" },   // Cape Town — orange
 };
 const FALLBACK_COLOR = { bg: "#7c6fd4", text: "#fff" };
@@ -279,7 +279,7 @@ export function CalendarPage() {
             <div className="space-y-1.5">
               <div className="flex items-center gap-2">
                 <span className="w-3 h-3 rounded-sm shrink-0" style={{ background: "#4a90d9" }} />
-                <span className="text-xs text-foreground">Johannesburg</span>
+                <span className="text-xs text-foreground">Pretoria</span>
               </div>
               <div className="flex items-center gap-2">
                 <span className="w-3 h-3 rounded-sm shrink-0" style={{ background: "#e8824a" }} />

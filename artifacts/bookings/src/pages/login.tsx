@@ -41,7 +41,7 @@ export function Login() {
             className="text-base leading-relaxed max-w-xs"
             style={{ color: "rgba(255,255,255,0.7)" }}
           >
-            Atelier management &amp; scheduling for our Johannesburg and Cape
+            Atelier management &amp; scheduling for our Pretoria and Cape
             Town boutiques
           </p>
         </div>

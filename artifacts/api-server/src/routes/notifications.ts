@@ -96,7 +96,7 @@ function buildEmailHtml(opts: {
       <!-- Footer -->
       <tr>
         <td style="padding:20px 36px 32px;border-top:1px solid #f0f0f0;text-align:center;">
-          <p style="margin:0;font-size:12px;color:#9ca3af;">The Wedding Collective &nbsp;·&nbsp; Johannesburg &amp; Cape Town</p>
+          <p style="margin:0;font-size:12px;color:#9ca3af;">The Wedding Collective &nbsp;·&nbsp; Pretoria &amp; Cape Town</p>
           <p style="margin:4px 0 0;font-size:11px;color:#d1d5db;">This is an automated reminder from our booking system.</p>
         </td>
       </tr>

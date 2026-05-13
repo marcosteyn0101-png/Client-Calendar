@@ -207,7 +207,7 @@ export function BookingForm({ existingBooking, onCancel, onSaved }: BookingFormP
           <Input value={form.customerPhone} onChange={set("customerPhone")} placeholder="+27 xx xxx xxxx" />
         </Field>
         <Field label="City / Location">
-          <Input value={form.customerLocation} onChange={set("customerLocation")} placeholder="Johannesburg" />
+          <Input value={form.customerLocation} onChange={set("customerLocation")} placeholder="Pretoria" />
         </Field>
         <Field label="Number of Guests">
           <Input type="number" value={form.numberOfGuests} onChange={set("numberOfGuests")} min={1} max={20} />
