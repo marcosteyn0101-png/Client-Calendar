@@ -233,17 +233,17 @@ export function Dashboard() {
         </CardHeader>
         <CardContent>
           {convLoading ? (
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {[1, 2, 3].map((i) => <Skeleton key={i} className="h-16 w-full" />)}
             </div>
           ) : (
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {convStats.map((s) => {
                 const Icon = s.icon;
                 return (
                   <div key={s.label} className="flex flex-col gap-1.5 p-4 rounded-lg bg-muted/40 border border-border">
-                    <div className="flex items-center gap-2 text-muted-foreground">
-                      <Icon className="w-3.5 h-3.5" />
+                    <div className="flex items-center gap-2 text-muted-foreground flex-wrap">
+                      <Icon className="w-3.5 h-3.5 shrink-0" />
                       <span className="text-xs uppercase tracking-wider">{s.label}</span>
                     </div>
                     <p className="text-2xl font-bold text-foreground">{s.value}</p>
