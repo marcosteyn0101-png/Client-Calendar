@@ -117,7 +117,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   onMouseEnter={(e) => {
                     if (!isActive) {
                       (e.currentTarget as HTMLDivElement).style.background = "hsl(var(--sidebar-accent))";
-                      (e.currentTarget as HTMLDivElement).style.color = "hsl(var(--sidebar-primary))";
+                      (e.currentTarget as HTMLDivElement).style.color = "hsl(0 0% 100%)";
                     }
                   }}
                   onMouseLeave={(e) => {
