@@ -33,7 +33,7 @@ export const GetCurrentAuthUserResponse = zod.object({
       firstName: zod.string().nullable(),
       lastName: zod.string().nullable(),
       profileImageUrl: zod.string().nullable(),
-      role: zod.string().nullish(),
+      role: zod.string(),
     }),
     zod.null(),
   ]),
@@ -116,7 +116,7 @@ export const CreateBookingBody = zod.object({
   weddingDate: zod.coerce.date().nullish(),
   bookingTime: zod.string(),
   duration: zod.number(),
-  price: zod.coerce.number(),
+  price: zod.number(),
   paymentMethod: zod.string(),
   paymentStatus: zod.string(),
   paymentReference: zod.string().nullish(),
@@ -181,7 +181,7 @@ export const UpdateBookingBody = zod.object({
   weddingDate: zod.coerce.date().nullish(),
   bookingTime: zod.string().optional(),
   duration: zod.number().optional(),
-  price: zod.coerce.number().optional(),
+  price: zod.number().optional(),
   paymentMethod: zod.string().optional(),
   paymentStatus: zod.string().optional(),
   paymentReference: zod.string().nullish(),
@@ -325,7 +325,8 @@ export const GetStatsConversionQueryParams = zod.object({
 });
 
 export const GetStatsConversionResponseItem = zod.object({
-  month: zod.string(),
+  locationId: zod.coerce.number(),
+  locationName: zod.string(),
   total: zod.coerce.number(),
   purchased: zod.coerce.number(),
   rate: zod.coerce.number(),
@@ -337,32 +338,38 @@ export const GetStatsConversionResponse = zod.array(
 /**
  * @summary Get next 10 upcoming bookings
  */
-export const GetUpcomingBookingsResponseItem = zod.object({
-  id: zod.coerce.number(),
-  locationId: zod.coerce.number(),
-  customerName: zod.string(),
-  customerEmail: zod.string(),
-  customerPhone: zod.string(),
-  customerLocation: zod.string(),
-  bookingDate: zod.coerce.date(),
-  weddingDate: zod.coerce.date().nullish(),
-  bookingTime: zod.string(),
-  duration: zod.coerce.number(),
-  price: zod.coerce.number(),
-  paymentMethod: zod.string(),
-  paymentStatus: zod.string(),
-  paymentReference: zod.string().nullish(),
-  status: zod.string(),
-  notes: zod.string().nullish(),
-  numberOfGuests: zod.coerce.number(),
-  standardDressSize: zod.coerce.number().nullable(),
-  triedOnDressesBefore: zod.string(),
-  howDidYouHear: zod.string(),
-  budget: zod.string(),
-  purchased: zod.boolean().optional(),
-  createdAt: zod.coerce.date(),
-  updatedAt: zod.coerce.date(),
-});
+export const GetUpcomingBookingsResponseItem = zod
+  .object({
+    id: zod.coerce.number(),
+    locationId: zod.coerce.number(),
+    customerName: zod.string(),
+    customerEmail: zod.string(),
+    customerPhone: zod.string(),
+    customerLocation: zod.string(),
+    bookingDate: zod.coerce.date(),
+    weddingDate: zod.coerce.date().nullish(),
+    bookingTime: zod.string(),
+    duration: zod.coerce.number(),
+    price: zod.coerce.number(),
+    paymentMethod: zod.string(),
+    paymentStatus: zod.string(),
+    paymentReference: zod.string().nullish(),
+    status: zod.string(),
+    notes: zod.string().nullish(),
+    numberOfGuests: zod.coerce.number(),
+    standardDressSize: zod.coerce.number().nullable(),
+    triedOnDressesBefore: zod.string(),
+    howDidYouHear: zod.string(),
+    budget: zod.string(),
+    purchased: zod.boolean().optional(),
+    createdAt: zod.coerce.date(),
+    updatedAt: zod.coerce.date(),
+  })
+  .and(
+    zod.object({
+      locationName: zod.string(),
+    }),
+  );
 export const GetUpcomingBookingsResponse = zod.array(
   GetUpcomingBookingsResponseItem,
 );

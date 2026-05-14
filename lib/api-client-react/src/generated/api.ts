@@ -35,6 +35,7 @@ import type {
   LocationStat,
   StatsSummary,
   StatusStat,
+  UpcomingBooking,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -1460,8 +1461,8 @@ export const getGetUpcomingBookingsUrl = () => {
 
 export const getUpcomingBookings = async (
   options?: RequestInit,
-): Promise<Booking[]> => {
-  return customFetch<Booking[]>(getGetUpcomingBookingsUrl(), {
+): Promise<UpcomingBooking[]> => {
+  return customFetch<UpcomingBooking[]>(getGetUpcomingBookingsUrl(), {
     ...options,
     method: "GET",
   });

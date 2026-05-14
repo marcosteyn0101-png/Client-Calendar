@@ -154,19 +154,22 @@ router.get("/stats/conversion", async (req, res): Promise<void> => {
 
   const rows = await db
     .select({
-      month: sql<string>`to_char(${bookingsTable.bookingDate}, 'YYYY-MM')`,
+      locationId: bookingsTable.locationId,
+      locationName: locationsTable.name,
       total: count(),
       purchased: sql<number>`count(*) filter (where ${bookingsTable.purchased} = true)`,
     })
     .from(bookingsTable)
+    .leftJoin(locationsTable, eq(bookingsTable.locationId, locationsTable.id))
     .where(sql`${bookingsTable.bookingDate} >= ${start} AND ${bookingsTable.bookingDate} < ${end}`)
-    .groupBy(sql`to_char(${bookingsTable.bookingDate}, 'YYYY-MM')`)
-    .orderBy(sql`to_char(${bookingsTable.bookingDate}, 'YYYY-MM')`);
+    .groupBy(bookingsTable.locationId, locationsTable.name)
+    .orderBy(bookingsTable.locationId);
 
   res.json(
     GetStatsConversionResponse.parse(
       rows.map((r) => ({
-        month: r.month,
+        locationId: r.locationId,
+        locationName: r.locationName ?? "Unknown",
         total: r.total,
         purchased: Number(r.purchased),
         rate: r.total > 0 ? Math.round((Number(r.purchased) / r.total) * 100) : 0,
@@ -179,13 +182,40 @@ router.get("/stats/upcoming", async (req, res): Promise<void> => {
   const today = new Date().toISOString().split("T")[0];
 
   const rows = await db
-    .select()
+    .select({
+      id: bookingsTable.id,
+      locationId: bookingsTable.locationId,
+      locationName: locationsTable.name,
+      customerName: bookingsTable.customerName,
+      customerEmail: bookingsTable.customerEmail,
+      customerPhone: bookingsTable.customerPhone,
+      customerLocation: bookingsTable.customerLocation,
+      bookingDate: bookingsTable.bookingDate,
+      weddingDate: bookingsTable.weddingDate,
+      bookingTime: bookingsTable.bookingTime,
+      duration: bookingsTable.duration,
+      price: bookingsTable.price,
+      paymentMethod: bookingsTable.paymentMethod,
+      paymentStatus: bookingsTable.paymentStatus,
+      paymentReference: bookingsTable.paymentReference,
+      status: bookingsTable.status,
+      notes: bookingsTable.notes,
+      numberOfGuests: bookingsTable.numberOfGuests,
+      standardDressSize: bookingsTable.standardDressSize,
+      triedOnDressesBefore: bookingsTable.triedOnDressesBefore,
+      howDidYouHear: bookingsTable.howDidYouHear,
+      budget: bookingsTable.budget,
+      purchased: bookingsTable.purchased,
+      createdAt: bookingsTable.createdAt,
+      updatedAt: bookingsTable.updatedAt,
+    })
     .from(bookingsTable)
+    .leftJoin(locationsTable, eq(bookingsTable.locationId, locationsTable.id))
     .where(gte(bookingsTable.bookingDate, today))
     .orderBy(bookingsTable.bookingDate, bookingsTable.bookingTime)
     .limit(10);
 
-  res.json(GetUpcomingBookingsResponse.parse(rows));
+  res.json(GetUpcomingBookingsResponse.parse(rows.map((r) => ({ ...r, locationName: r.locationName ?? "Unknown" }))));
 });
 
 export default router;

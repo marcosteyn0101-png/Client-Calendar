@@ -69,7 +69,7 @@ export function usePushNotifications() {
 
       const sub = await reg.pushManager.subscribe({
         userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(pubKey),
+        applicationServerKey: urlBase64ToUint8Array(pubKey) as unknown as ArrayBuffer,
       });
 
       const json = sub.toJSON();

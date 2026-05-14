@@ -19,7 +19,7 @@ export interface AuthUser {
   lastName: string | null;
   /** @nullable */
   profileImageUrl: string | null;
-  role?: string | null;
+  role: string;
 }
 
 export interface AuthUserEnvelope {
@@ -149,11 +149,16 @@ export interface LocationMonthStat {
 }
 
 export interface ConversionStat {
-  month: string;
+  locationId: number;
+  locationName: string;
   total: number;
   purchased: number;
   rate: number;
 }
+
+export type UpcomingBooking = Booking & {
+  locationName: string;
+};
 
 /**
  * Opaque session token - Bearer <sid>.

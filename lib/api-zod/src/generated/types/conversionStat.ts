@@ -7,7 +7,8 @@
  */
 
 export interface ConversionStat {
-  month: string;
+  locationId: number;
+  locationName: string;
   total: number;
   purchased: number;
   rate: number;

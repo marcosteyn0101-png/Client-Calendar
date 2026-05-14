@@ -342,7 +342,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/Booking"
+                  $ref: "#/components/schemas/UpcomingBooking"
 
 components:
   parameters:
@@ -372,7 +372,7 @@ components:
 
     AuthUser:
       type: object
-      required: [id, email, firstName, lastName, profileImageUrl]
+      required: [id, email, firstName, lastName, profileImageUrl, role]
       properties:
         id:
           type: string
@@ -385,6 +385,8 @@ components:
           type: [string, 'null']
         profileImageUrl:
           type: [string, 'null']
+        role:
+          type: string
 
     AuthUserEnvelope:
       type: object
@@ -655,9 +657,11 @@ components:
 
     ConversionStat:
       type: object
-      required: [month, total, purchased, rate]
+      required: [locationId, locationName, total, purchased, rate]
       properties:
-        month:
+        locationId:
+          type: integer
+        locationName:
           type: string
         total:
           type: integer
@@ -665,3 +669,12 @@ components:
           type: integer
         rate:
           type: number
+
+    UpcomingBooking:
+      allOf:
+        - $ref: "#/components/schemas/Booking"
+        - type: object
+          required: [locationName]
+          properties:
+            locationName:
+              type: string

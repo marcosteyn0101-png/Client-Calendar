@@ -26,3 +26,4 @@ export * from "./locationMonthStat";
 export * from "./locationStat";
 export * from "./statsSummary";
 export * from "./statusStat";
+export * from "./upcomingBooking";

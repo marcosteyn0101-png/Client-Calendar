@@ -8,7 +8,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
-import { CalendarDays, CheckCircle2, Clock, ChevronLeft, ChevronRight, ShoppingBag, TrendingUp } from "lucide-react";
+import { CalendarDays, CheckCircle2, Clock, ChevronLeft, ChevronRight, ShoppingBag, TrendingUp, MapPin } from "lucide-react";
 import { useState } from "react";
 
 const MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -123,19 +123,13 @@ export function Dashboard() {
   const { data: conversionData, isLoading: convLoading } = useGetStatsConversion({ yearMonth: apiPeriod });
   const { data: upcoming, isLoading: upLoading } = useGetUpcomingBookings();
 
-  const conv = conversionData?.[0];
-
   const stats = [
     { label: "Total Bookings", value: summary?.totalBookings, icon: CalendarDays },
     { label: "Confirmed", value: summary?.confirmedBookings, icon: CheckCircle2 },
     { label: "Upcoming", value: summary?.upcomingThisMonth, icon: Clock },
   ];
 
-  const convStats = [
-    { label: "Total Bookings", value: conv?.total ?? 0, icon: CalendarDays },
-    { label: "Purchased", value: conv?.purchased ?? 0, icon: ShoppingBag },
-    { label: "Conversion Rate", value: conv ? `${conv.rate}%` : "—", icon: TrendingUp },
-  ];
+  const LOCATION_COLORS: Record<number, string> = { 1: "#4a90d9", 2: "#e8824a" };
 
   return (
     <div className="space-y-8">
@@ -229,24 +223,41 @@ export function Dashboard() {
       {/* Conversion stats */}
       <Card className="border border-card-border">
         <CardHeader className="pb-2">
-          <CardTitle className="text-base font-semibold">Sales Conversion</CardTitle>
+          <CardTitle className="text-base font-semibold">Sales Conversion by Location</CardTitle>
         </CardHeader>
         <CardContent>
           {convLoading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {[1, 2, 3].map((i) => <Skeleton key={i} className="h-16 w-full" />)}
+            <div className="space-y-3">
+              <Skeleton className="h-24 w-full" />
+              <Skeleton className="h-24 w-full" />
             </div>
+          ) : !conversionData?.length ? (
+            <p className="text-muted-foreground text-sm py-8 text-center">No bookings in {periodLabel}</p>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {convStats.map((s) => {
-                const Icon = s.icon;
+            <div className="space-y-3">
+              {conversionData.map((loc) => {
+                const color = LOCATION_COLORS[loc.locationId] ?? "#888";
                 return (
-                  <div key={s.label} className="flex flex-col gap-1.5 p-4 rounded-lg bg-muted/40 border border-border">
-                    <div className="flex items-center gap-2 text-muted-foreground flex-wrap">
-                      <Icon className="w-3.5 h-3.5 shrink-0" />
-                      <span className="text-xs uppercase tracking-wider">{s.label}</span>
+                  <div key={loc.locationId} className="rounded-lg border border-border overflow-hidden">
+                    <div className="flex items-center gap-2 px-4 py-2.5 text-sm font-semibold" style={{ borderLeft: `4px solid ${color}` }}>
+                      <MapPin className="w-3.5 h-3.5 shrink-0" style={{ color }} />
+                      {loc.locationName}
                     </div>
-                    <p className="text-2xl font-bold text-foreground">{s.value}</p>
+                    <div className="grid grid-cols-3 divide-x divide-border border-t border-border">
+                      {[
+                        { label: "Bookings", value: loc.total, Icon: CalendarDays },
+                        { label: "Purchased", value: loc.purchased, Icon: ShoppingBag },
+                        { label: "Conversion", value: `${loc.rate}%`, Icon: TrendingUp },
+                      ].map(({ label, value, Icon }) => (
+                        <div key={label} className="flex flex-col gap-0.5 px-4 py-3 bg-muted/30">
+                          <div className="flex items-center gap-1.5 text-muted-foreground">
+                            <Icon className="w-3 h-3 shrink-0" />
+                            <span className="text-[11px] uppercase tracking-wider">{label}</span>
+                          </div>
+                          <p className="text-xl font-bold text-foreground">{value}</p>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 );
               })}
@@ -274,7 +285,7 @@ export function Dashboard() {
                   <div className="flex items-center justify-between py-3 hover:bg-muted/30 -mx-2 px-2 rounded cursor-pointer transition-colors">
                     <div>
                       <p className="font-medium text-sm">{b.customerName}</p>
-                      <p className="text-xs text-muted-foreground">{formatDate(b.bookingDate)} at {b.bookingTime.substring(0, 5)} · {b.customerLocation}</p>
+                      <p className="text-xs text-muted-foreground">{formatDate(b.bookingDate)} at {b.bookingTime.substring(0, 5)} · {b.locationName}</p>
                     </div>
                     <StatusBadge status={b.status} />
                   </div>

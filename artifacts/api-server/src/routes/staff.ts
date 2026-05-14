@@ -73,7 +73,7 @@ router.patch("/staff/:id/password", async (req: Request, res: Response) => {
   }
 
   const passwordHash = await bcrypt.hash(password as string, 12);
-  await db.update(staffTable).set({ passwordHash }).where(eq(staffTable.id, id));
+  await db.update(staffTable).set({ passwordHash }).where(eq(staffTable.id, id as string));
   res.json({ ok: true });
 });
 
@@ -86,7 +86,7 @@ router.delete("/staff/:id", async (req: Request, res: Response) => {
     return;
   }
 
-  await db.delete(staffTable).where(eq(staffTable.id, id));
+  await db.delete(staffTable).where(eq(staffTable.id, id as string));
   res.json({ ok: true });
 });
 
