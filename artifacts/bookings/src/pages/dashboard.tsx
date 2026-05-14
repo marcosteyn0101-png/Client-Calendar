@@ -249,12 +249,12 @@ export function Dashboard() {
                         { label: "Purchased", value: loc.purchased, Icon: ShoppingBag },
                         { label: "Conversion", value: `${loc.rate}%`, Icon: TrendingUp },
                       ].map(({ label, value, Icon }) => (
-                        <div key={label} className="flex flex-col gap-0.5 px-4 py-3 bg-muted/30">
-                          <div className="flex items-center gap-1.5 text-muted-foreground">
+                        <div key={label} className="flex flex-col gap-0.5 px-2 sm:px-4 py-3 bg-muted/30 min-w-0">
+                          <div className="flex items-center gap-1 text-muted-foreground">
                             <Icon className="w-3 h-3 shrink-0" />
-                            <span className="text-[11px] uppercase tracking-wider">{label}</span>
+                            <span className="text-[10px] uppercase tracking-wide leading-tight">{label}</span>
                           </div>
-                          <p className="text-xl font-bold text-foreground">{value}</p>
+                          <p className="text-lg sm:text-xl font-bold text-foreground">{value}</p>
                         </div>
                       ))}
                     </div>
